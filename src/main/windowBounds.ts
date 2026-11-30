@@ -20,11 +20,10 @@ const saveWindowBounds = (win: BrowserWindow) => {
   return bounds;
 };
 
-/** 이동(헤더 drag 영역)·크기 조절(가장자리)은 OS가 한다. 놓으면 저장하고, 렌더러가 window_moved 애널리틱스를 남기도록 알린다 */
+/** 이동(헤더 drag 영역)·크기 조절(가장자리)은 OS가 한다. 놓으면 저장한다 */
 export function saveOnMoveOrResize(win: BrowserWindow) {
-  const save = (kind: 'move' | 'resize') => win.webContents.send('window-bounds-saved', { ...saveWindowBounds(win), kind });
-  win.on('moved', () => save('move'));
-  win.on('resized', () => save('resize'));
+  win.on('moved', () => saveWindowBounds(win));
+  win.on('resized', () => saveWindowBounds(win));
 }
 
 /** 저장된 좌표가 현재 모니터 밖(듀얼 → 단일)이면 가장 가까운 모니터 작업영역 안으로 당긴다 */

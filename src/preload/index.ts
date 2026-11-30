@@ -17,7 +17,6 @@ export interface Api {
   logoutGoogleOAuth: () => Promise<boolean>;
   googleRequest: (url: string, init?: { method?: string; body?: string }) => Promise<{ status: number; body: unknown }>;
   onAuthExpired: (callback: () => void) => () => void;
-  onWindowBoundsSaved: (callback: (bounds: { x: number; y: number; width: number; height: number; kind: 'move' | 'resize' }) => void) => () => void;
 
   getNotificationsEnabled: () => Promise<boolean>;
   setNotificationsEnabled: (value: boolean) => void;
@@ -48,11 +47,6 @@ const api = {
     const listener = () => callback();
     ipcRenderer.on('auth-expired', listener);
     return () => ipcRenderer.removeListener('auth-expired', listener);
-  },
-  onWindowBoundsSaved: (callback) => {
-    const listener = (_, bounds) => callback(bounds);
-    ipcRenderer.on('window-bounds-saved', listener);
-    return () => ipcRenderer.removeListener('window-bounds-saved', listener);
   },
 
   quitApp: () => ipcRenderer.send('quit-app'),
