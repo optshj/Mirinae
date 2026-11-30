@@ -1,8 +1,6 @@
 import { screen, type BrowserWindow, type Rectangle } from 'electron';
 import { store } from './store';
 
-const RESET_SIZE = { width: 1200, height: 800 };
-
 const shiftByVirtualOrigin = (bounds: Rectangle, sign: 1 | -1): Rectangle => {
   const origins = screen.getAllDisplays().map((display) => screen.dipToScreenRect(null, display.bounds));
   const minX = Math.min(...origins.map((origin) => origin.x));
@@ -53,10 +51,12 @@ export function loadWindowBounds(): Rectangle {
 /** 주 모니터 가운데 기본 크기로 되돌리고 저장한다 (트레이 "위치 초기화") */
 export function resetWindowBounds(win: BrowserWindow) {
   const area = screen.getPrimaryDisplay().workArea;
+  const DEFAULT_SIZE = { width: 1200, height: 800 };
+
   setWindowBounds(win, {
-    ...RESET_SIZE,
-    x: Math.round(area.x + (area.width - RESET_SIZE.width) / 2),
-    y: Math.round(area.y + (area.height - RESET_SIZE.height) / 2)
+    ...DEFAULT_SIZE,
+    x: Math.round(area.x + (area.width - DEFAULT_SIZE.width) / 2),
+    y: Math.round(area.y + (area.height - DEFAULT_SIZE.height) / 2)
   });
   saveWindowBounds(win);
 }
