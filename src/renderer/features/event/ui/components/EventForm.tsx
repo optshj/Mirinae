@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Switch } from '@/shared/ui/switch';
 import { Kbd } from '@/shared/ui/kbd';
+import { Input } from '@/shared/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { RangePicker } from '@/shared/ui/range-picker';
 
@@ -75,7 +76,7 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
     <>
       {showForm ? (
         <form onSubmit={handleSubmit} className={`mx-auto flex w-full max-w-sm flex-col gap-5 event-color-${form.colorId} dark:saturate-70`} id={formId}>
-          <input
+          <Input
             id="summary"
             placeholder="제목을 입력하세요"
             className={`text-primary w-full border-b py-2 text-base font-medium dark:saturate-70`}

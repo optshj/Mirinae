@@ -1,5 +1,6 @@
 import { useColorLabels } from '@/entities/event';
 import { COLORPALLETTE } from '@/shared/const/color';
+import { Input } from '@/shared/ui/input';
 import { cn } from '@/shared/lib/utils';
 
 interface ColorChipsProps {
@@ -64,7 +65,7 @@ export function ColorChips({ isSelected, onSelect, naming, className }: ColorChi
           className={cn('flex items-center gap-2 rounded-lg border border-zinc-200 px-2 py-1 dark:border-zinc-700', `event-color-${naming} dark:saturate-70`)}
         >
           <span className="h-3 w-3 shrink-0 rounded-full bg-(--event-color)" />
-          <input
+          <Input
             value={labels[naming] ?? ''}
             onChange={(e) => setLabel(naming, e.target.value)}
             autoComplete="off"
