@@ -25,6 +25,7 @@ export interface Api {
   showNotification: (payload: { title: string; body: string }) => void;
 
   quitApp: () => void;
+  setClickArea: (rect: Electron.Rectangle | null) => void;
 
   onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void;
   onUpdateDownloaded: (callback: (info: UpdateInfo) => void) => () => void;
@@ -50,6 +51,7 @@ const api = {
   },
 
   quitApp: () => ipcRenderer.send('quit-app'),
+  setClickArea: (rect: Electron.Rectangle | null) => ipcRenderer.send('set-click-area', rect),
 
   getNotificationsEnabled: () => ipcRenderer.invoke('get-notifications-enabled'),
   setNotificationsEnabled: (value: boolean) => ipcRenderer.send('set-notifications-enabled', value),

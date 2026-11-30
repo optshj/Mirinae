@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import Provider from './provider';
 import { Calendar } from '@/pages';
-import { Toaster } from '@/shared/ui/sonner';
 import { useEventNotifications } from '@/features/event-notification';
 
 import dayjs from 'dayjs';
@@ -23,7 +22,6 @@ export default function App() {
     <Provider>
       <Calendar />
       <EventNotifications />
-      <Toaster />
     </Provider>
   );
 }

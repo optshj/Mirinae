@@ -28,6 +28,14 @@ export const registerIPCHandlers = () => {
 
   ipcMain.on('quit-app', () => app.quit());
 
+  // 미니뷰: 창 크기는 그대로 두고 이 영역 밖은 창에서 잘라 내 바탕화면이 클릭되게 한다. null이면 창 전체
+  ipcMain.on('set-click-area', (event, rect: Electron.Rectangle | null) => {
+    if (!isTrustedSender(event)) return;
+    if (rect === null) return mainWindow.setShape([]);
+    if (![rect?.x, rect?.y, rect?.width, rect?.height].every(Number.isFinite)) return;
+    mainWindow.setShape([{ x: Math.floor(rect.x), y: Math.floor(rect.y), width: Math.ceil(rect.width), height: Math.ceil(rect.height) }]);
+  });
+
   // 일정 알림 활성화
   ipcMain.handle('get-notifications-enabled', () => store.get('notifications-enabled'));
   ipcMain.on('set-notifications-enabled', (_, value) => store.set('notifications-enabled', value));
