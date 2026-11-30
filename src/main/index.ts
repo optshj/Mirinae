@@ -1,12 +1,11 @@
-import { app, BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import { electronApp, optimizer } from '@electron-toolkit/utils';
 import AutoLaunch from 'auto-launch';
 import { join } from 'path';
 import { initTray } from './tray';
 import { initAutoUpdater } from './autoUpdate';
 import { registerIPCHandlers } from './ipcHandler';
-import { store } from './store';
-import { clampToDisplay, toWallpaperBounds } from './wallpaperBounds';
+import { loadWindowBounds, setWindowBounds } from './windowBounds';
 import { attachWallpaper } from './wallpaper';
 import { handleRendererProtocol, loadRenderer, registerRendererScheme } from './bundleUpdate';
 import * as Sentry from '@sentry/electron/main';
@@ -33,14 +32,7 @@ Sentry.init({
 });
 
 function createWindow(): void {
-  const { height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
-  const saved = store.get('window-bounds');
-  const savedBounds = clampToDisplay({
-    x: saved.x || 0,
-    y: saved.y || 0,
-    width: saved.width,
-    height: saved.height || screenHeight
-  });
+  const savedBounds = loadWindowBounds();
 
   mainWindow = new BrowserWindow({
     ...savedBounds,
@@ -67,7 +59,7 @@ function createWindow(): void {
     mainWindow.setMenu(null);
     mainWindow.show();
     attachWallpaper(mainWindow);
-    mainWindow.setBounds(toWallpaperBounds(savedBounds));
+    setWindowBounds(mainWindow, savedBounds);
   });
 
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());

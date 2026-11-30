@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { dragBounds, MIN_SIZE } from './windowDrag';
+import { describe, expect, it, vi } from 'vitest';
+import { dragBounds, MIN_SIZE } from './windowBounds';
+vi.mock('./store', () => ({ store: {} }));
 
 const start = { x: 100, y: 100, width: 800, height: 600 };
 

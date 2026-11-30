@@ -36,7 +36,7 @@ function findIconHost() {
 
 let isAttached = false;
 
-/** 앱 시작 때 한 번 붙인다. 이동·크기 조절도 붙은 채로 한다 (windowDrag.ts) */
+/** 앱 시작 때 한 번 붙인다. 이동·크기 조절도 붙은 채로 한다 (windowBounds.ts) */
 export function attachWallpaper(window: BrowserWindow) {
   if (isAttached) return;
   isAttached = true;
