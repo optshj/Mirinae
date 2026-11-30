@@ -38,7 +38,6 @@ export function DeleteEventButton({ event }: { event: CalendarEvent }) {
             e.stopPropagation();
             handleDelete('일정을 삭제했어요', { eventId: event.id });
           }}
-          tabIndex={-1}
           className="flex h-8 w-8 items-center justify-center"
         >
           <X strokeWidth={1.5} size={18} />
@@ -51,7 +50,7 @@ export function DeleteEventButton({ event }: { event: CalendarEvent }) {
     <div onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
       <DropdownMenu>
         <Tooltip content="일정 삭제하기">
-          <DropdownMenuTrigger tabIndex={-1} className="flex h-8 w-8 items-center justify-center">
+          <DropdownMenuTrigger className="flex h-8 w-8 items-center justify-center">
             <X strokeWidth={1.5} size={18} />
           </DropdownMenuTrigger>
         </Tooltip>

@@ -25,8 +25,10 @@ export interface Api {
   googleRequest: (url: string, init?: { method?: string; body?: string }) => Promise<{ status: number; body: unknown }>;
   onAuthExpired: (callback: () => void) => () => void;
 
-  startDragging: (options?: { resizable?: boolean }) => void;
-  stopDragging: () => Promise<WindowBounds>;
+  /** edge: 'move' 또는 끄는 가장자리(n/s/e/w/ne/nw/se/sw) */
+  windowDragStart: (edge: string) => void;
+  windowDragMove: () => void;
+  windowDragEnd: () => Promise<WindowBounds>;
 
   getNotificationsEnabled: () => Promise<boolean>;
   setNotificationsEnabled: (value: boolean) => void;
@@ -36,7 +38,6 @@ export interface Api {
 
   quitApp: () => void;
 
-  onUpdateClickable: (callback: (isExplorer: boolean) => void) => () => void;
   onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void;
   onUpdateDownloaded: (callback: (info: UpdateInfo) => void) => () => void;
   installUpdate: () => void;
@@ -60,8 +61,9 @@ const api = {
     return () => ipcRenderer.removeListener('auth-expired', listener);
   },
 
-  startDragging: (options) => ipcRenderer.send('start-dragging', options),
-  stopDragging: () => ipcRenderer.invoke('stop-dragging'),
+  windowDragStart: (edge: string) => ipcRenderer.send('window-drag-start', edge),
+  windowDragMove: () => ipcRenderer.send('window-drag-move'),
+  windowDragEnd: () => ipcRenderer.invoke('window-drag-end'),
 
   quitApp: () => ipcRenderer.send('quit-app'),
 
@@ -71,11 +73,6 @@ const api = {
   setNotificationLeadMinutes: (value: number) => ipcRenderer.send('set-notification-lead-minutes', value),
   showNotification: (payload: { title: string; body: string }) => ipcRenderer.send('show-notification', payload),
 
-  onUpdateClickable: (callback: (isExplorer: boolean) => void) => {
-    const listener = (_, isExplorer: boolean) => callback(isExplorer);
-    ipcRenderer.on('update-clickable', listener);
-    return () => ipcRenderer.removeListener('update-clickable', listener);
-  },
   onUpdateAvailable: (callback) => {
     const listener = (_, info) => callback(info);
     ipcRenderer.on('update-available', listener);

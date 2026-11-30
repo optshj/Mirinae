@@ -22,7 +22,6 @@ export function NotificationSettingButton() {
                   type="button"
                   role="tab"
                   aria-selected={index === leadMinutesIndex}
-                  tabIndex={-1}
                   onClick={() => changeLeadMinutes(index)}
                   className={cn(
                     'rounded px-1 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors',

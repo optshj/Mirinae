@@ -7,9 +7,7 @@ import { initAutoUpdater } from './autoUpdate';
 import { registerIPCHandlers } from './ipcHandler';
 import { store } from './store';
 import { clampToDisplay, toWallpaperBounds } from './wallpaperBounds';
-import { startActiveWindowWatcher, stopActiveWindowWatcher } from './activeWindow';
 import { attachWallpaper } from './wallpaper';
-import { dropDuplicateKeyInput } from './keyInput';
 import { handleRendererProtocol, loadRenderer, registerRendererScheme } from './bundleUpdate';
 import * as Sentry from '@sentry/electron/main';
 import { REPORT_INTERVAL_MS, startPerformanceMetrics } from './performanceMetrics';
@@ -72,7 +70,6 @@ function createWindow(): void {
     mainWindow.setBounds(toWallpaperBounds(savedBounds));
   });
 
-  dropDuplicateKeyInput(mainWindow);
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
@@ -87,7 +84,6 @@ app.whenReady().then(() => {
   registerIPCHandlers();
   loadRenderer(mainWindow);
   initAutoUpdater();
-  startActiveWindowWatcher(mainWindow);
   startPerformanceMetrics();
 
   app.on('activate', () => {
@@ -99,7 +95,6 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  stopActiveWindowWatcher();
   if (process.platform !== 'darwin') {
     app.quit();
   }

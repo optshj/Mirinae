@@ -23,7 +23,6 @@ function ToastUndoButton({ toastId, onClick }: ToastUndoButtonProps) {
     <Tooltip content="되돌리기" side="bottom">
       <button
         aria-label="실행 취소"
-        tabIndex={-1}
         className="relative flex size-[30px] shrink-0 items-center justify-center text-zinc-600 transition-colors hover:text-zinc-900 active:scale-95 dark:text-zinc-300 dark:hover:text-zinc-100"
         onClick={() => {
           onClick();
@@ -61,7 +60,6 @@ export const Toaster = () => {
       style={
         {
           fontFamily: 'Pretendard Variable, Pretendard, "Segoe UI Symbol", sans-serif',
-          WebkitAppRegion: 'no-drag',
           pointerEvents: 'auto'
         } as React.CSSProperties
       }
@@ -73,7 +71,6 @@ export const Toaster = () => {
         loading: <LoaderCircle className="h-4 w-4 animate-spin" />
       }}
       toastOptions={{
-        style: { WebkitAppRegion: 'no-drag' } as React.CSSProperties,
         classNames: {
           toast:
             'group flex gap-2 rounded-full! w-fit! inset-x-0! mx-auto! px-4! py-3! items-center justify-center border border-primary! bg-primary! text-primary! shadow-[0_10px_40px_rgba(0,0,0,0.08)]',

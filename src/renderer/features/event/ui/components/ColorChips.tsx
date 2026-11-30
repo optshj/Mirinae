@@ -1,6 +1,5 @@
 import { useColorLabels } from '@/entities/event';
 import { COLORPALLETTE } from '@/shared/const/color';
-import { HangulInput } from '@/shared/ui/input';
 import { cn } from '@/shared/lib/utils';
 
 interface ColorChipsProps {
@@ -28,7 +27,6 @@ export function ColorChips({ isSelected, onSelect, naming, className }: ColorChi
             <button
               key={key}
               type="button"
-              tabIndex={-1}
               onClick={() => onSelect(key)}
               className={cn(
                 'text-primary flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs transition-colors dark:saturate-70',
@@ -49,7 +47,6 @@ export function ColorChips({ isSelected, onSelect, naming, className }: ColorChi
             <button
               key={key}
               type="button"
-              tabIndex={-1}
               aria-label={`${key}번 색상`}
               onClick={() => onSelect(key)}
               className={cn('flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors', isSelected(key) ? 'border-zinc-400 dark:border-zinc-300' : 'border-transparent')}
@@ -67,7 +64,13 @@ export function ColorChips({ isSelected, onSelect, naming, className }: ColorChi
           className={cn('flex items-center gap-2 rounded-lg border border-zinc-200 px-2 py-1 dark:border-zinc-700', `event-color-${naming} dark:saturate-70`)}
         >
           <span className="h-3 w-3 shrink-0 rounded-full bg-(--event-color)" />
-          <HangulInput value={labels[naming] ?? ''} onChange={(value) => setLabel(naming, value)} placeholder="무슨 일정에 쓸 색인가요?" className="text-primary w-full py-0.5 text-xs" />
+          <input
+            value={labels[naming] ?? ''}
+            onChange={(e) => setLabel(naming, e.target.value)}
+            autoComplete="off"
+            placeholder="무슨 일정에 쓸 색인가요?"
+            className="text-primary w-full py-0.5 text-xs"
+          />
         </div>
       )}
     </div>

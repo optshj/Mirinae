@@ -8,7 +8,6 @@ export function GuideButton() {
     <Tooltip content="기능 소개" side="bottom">
       <div
         role="button"
-        tabIndex={-1}
         onClick={() => {
           posthog.capture('guide_button');
           window.api.openExternal(`${SITE_URL}/docs`);

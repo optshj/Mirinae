@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { useHover } from '@/shared/hooks/useHover';
 import { cn } from '@/shared/lib/utils';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
@@ -30,8 +29,7 @@ const arrowClass: Record<Side, string> = {
 };
 
 export function Tooltip({ content, children, side = 'top', delay = 0, className, wrapperClassName }: TooltipProps) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const hovered = useHover(ref) !== null;
+  const [hovered, setHovered] = useState(false);
   const [open, setOpen] = useState(false);
 
   // 커서가 떠나면 바로 닫고, 들어오면 delay 뒤에 연다. 클릭으로 닫은 뒤엔 나갔다 들어와야 다시 열린다.
@@ -42,7 +40,7 @@ export function Tooltip({ content, children, side = 'top', delay = 0, className,
   }, [hovered, delay]);
 
   return (
-    <span ref={ref} data-hoverable className={cn('relative inline-flex h-fit w-fit', wrapperClassName)} onPointerDown={() => setOpen(false)}>
+    <span className={cn('relative inline-flex h-fit w-fit', wrapperClassName)} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)} onPointerDown={() => setOpen(false)}>
       {children}
       {open && (
         <span

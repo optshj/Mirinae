@@ -18,11 +18,11 @@ export function OpacityButton() {
     <div className="flex flex-row justify-between">
       <label htmlFor="opacity-slider">투명도</label>
       <div className="flex items-center gap-0.5">
-        <Button variant="outline" size="icon" className="size-5" tabIndex={-1} onClick={() => changeOpacity(-0.05)}>
+        <Button variant="outline" size="icon" className="size-5" onClick={() => changeOpacity(-0.05)}>
           <ChevronDown />
         </Button>
         <span className="flex w-9 justify-center text-xs font-semibold">{Math.round(opacity * 100)}%</span>
-        <Button variant="outline" size="icon" className="size-5" tabIndex={-1} onClick={() => changeOpacity(0.05)}>
+        <Button variant="outline" size="icon" className="size-5" onClick={() => changeOpacity(0.05)}>
           <ChevronUp />
         </Button>
       </div>

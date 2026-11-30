@@ -64,8 +64,7 @@ export function AddEventForm({ date }: { date: Date }) {
             wrapperClassName="w-full"
           >
             <button
-              data-hoverable
-              className="text-secondary data-hovered:text-primary w-full rounded-xl border-2 border-dashed py-3 text-center transition-colors data-hovered:bg-black/5 dark:data-hovered:bg-white/5 [html.show-event-form_&]:hidden"
+              className="text-secondary hover:text-primary w-full rounded-xl border-2 border-dashed py-3 text-center transition-colors hover:bg-black/5 dark:hover:bg-white/5 [html.show-event-form_&]:hidden"
               onClick={() => {
                 resetForm();
               }}

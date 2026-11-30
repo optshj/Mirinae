@@ -13,7 +13,6 @@ export function RefreshButton() {
     <Tooltip content="새로고침" side="bottom">
       <div
         role="button"
-        tabIndex={-1}
         onClick={() => {
           posthog.capture('refresh_button', { authenticated: isAuthenticated });
           if (!isAuthenticated) {
