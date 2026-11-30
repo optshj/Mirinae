@@ -31,6 +31,7 @@ function findIconHost() {
 export function attachWallpaper(window: BrowserWindow) {
   const hwnd = Number(window.getNativeWindowHandle().readBigUInt64LE(0));
   const host = findIconHost();
+  if (!host) return; // 아이콘 레이어를 찾지 못하면 부착하지 않고 그냥 창을 띄움.
 
   SetWindowLongPtrW(hwnd, GWL_STYLE, (Number(GetWindowLongPtrW(hwnd, GWL_STYLE)) & ~WS_POPUP) | WS_CHILD);
   SetParent(hwnd, host);

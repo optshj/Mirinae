@@ -39,7 +39,7 @@ function createWindow(): void {
     show: false,
     frame: false,
     minWidth: 640,
-    minHeight: 600,
+    minHeight: 420,
     focusable: true,
     transparent: true,
     skipTaskbar: true,
