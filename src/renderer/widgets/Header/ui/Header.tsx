@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 import { DateProps } from '@/shared/hooks/useDate';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { cn } from '@/shared/lib/utils';
 
 import { FlipCalendarButton } from '@/features/flip';
@@ -59,12 +59,15 @@ export function Header({
         <div className="flex items-center gap-2">
           <GuideButton />
           <DropdownMenu>
-            <Tooltip content="설정" side="bottom">
-              <DropdownMenuTrigger asChild>
-                <div className="data-[state=open]:text-main-color inline-flex cursor-pointer appearance-none border-0 bg-transparent p-0 transition-colors [&_svg]:pointer-events-none">
-                  <Settings strokeWidth={1} size={24} className="[html.mini-view_&]:size-6" />
-                </div>
-              </DropdownMenuTrigger>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <div className="data-[state=open]:text-main-color inline-flex cursor-pointer appearance-none border-0 bg-transparent p-0 transition-colors [&_svg]:pointer-events-none">
+                    <Settings strokeWidth={1} size={24} className="[html.mini-view_&]:size-6" />
+                  </div>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">설정</TooltipContent>
             </Tooltip>
             <DropdownMenuContent align="end" className="w-auto p-0">
               <SettingsMegaMenu />

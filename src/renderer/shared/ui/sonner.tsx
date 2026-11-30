@@ -1,7 +1,7 @@
 'use client';
 import { Check, LoaderCircle, TriangleAlert, Undo2, X } from 'lucide-react';
 import { toast, Toaster as Sonner } from 'sonner';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 
 const UNDO_TOAST_DURATION = 8000;
 
@@ -20,31 +20,34 @@ interface ToastUndoButtonProps {
 }
 function ToastUndoButton({ toastId, onClick }: ToastUndoButtonProps) {
   return (
-    <Tooltip content="되돌리기" side="bottom">
-      <button
-        aria-label="실행 취소"
-        className="relative flex size-[30px] shrink-0 items-center justify-center text-zinc-600 transition-colors hover:text-zinc-900 active:scale-95 dark:text-zinc-300 dark:hover:text-zinc-100"
-        onClick={() => {
-          onClick();
-          toast.dismiss(toastId);
-          toast.success('원래대로 돌렸어요');
-        }}
-      >
-        <svg className="pointer-events-none absolute inset-0 -rotate-90" viewBox="0 0 30 30">
-          <circle
-            cx="15"
-            cy="15"
-            r="13"
-            fill="none"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray="81.68"
-            className="animate-toast-countdown stroke-emerald-500"
-            style={{ '--toast-countdown-duration': `${UNDO_TOAST_DURATION}ms` } as React.CSSProperties}
-          />
-        </svg>
-        <Undo2 size={14} strokeWidth={2.2} className="pointer-events-none relative" />
-      </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          aria-label="실행 취소"
+          className="relative flex size-[30px] shrink-0 items-center justify-center text-zinc-600 transition-colors hover:text-zinc-900 active:scale-95 dark:text-zinc-300 dark:hover:text-zinc-100"
+          onClick={() => {
+            onClick();
+            toast.dismiss(toastId);
+            toast.success('원래대로 돌렸어요');
+          }}
+        >
+          <svg className="pointer-events-none absolute inset-0 -rotate-90" viewBox="0 0 30 30">
+            <circle
+              cx="15"
+              cy="15"
+              r="13"
+              fill="none"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray="81.68"
+              className="animate-toast-countdown stroke-emerald-500"
+              style={{ '--toast-countdown-duration': `${UNDO_TOAST_DURATION}ms` } as React.CSSProperties}
+            />
+          </svg>
+          <Undo2 size={14} strokeWidth={2.2} className="pointer-events-none relative" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">되돌리기</TooltipContent>
     </Tooltip>
   );
 }
