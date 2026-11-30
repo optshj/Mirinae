@@ -1,14 +1,8 @@
-import { screen, type BrowserWindow, type Point, type Rectangle } from 'electron';
+import { screen, type BrowserWindow, type Rectangle } from 'electron';
 import { store } from './store';
 
 // 창 위치·크기는 이 모듈로만 다룬다. 밖에서 쓰는 bounds는 전부 화면 절대 좌표(DIP)이고,
 // 바탕화면에 붙은 창의 좌표계(가상 화면 원점 기준) 변환과 저장은 안에서 처리한다.
-
-/** 'move'는 이동, 나머지는 끄는 가장자리(n/s/e/w)와 모서리 조합 */
-export type DragEdge = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
-export const DRAG_EDGES: readonly DragEdge[] = ['move', 'n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
-
-// ponytail: 헤더 아이콘이 한 줄에 들어가는 대략값. 레이아웃이 바뀌면 같이 조정
 export const MIN_SIZE = { width: 560, height: 420 };
 const RESET_SIZE = { width: 1200, height: 800 };
 
@@ -30,6 +24,13 @@ const saveWindowBounds = (win: BrowserWindow) => {
   store.set('window-bounds', bounds);
   return bounds;
 };
+
+/** 이동(헤더 drag 영역)·크기 조절(가장자리)은 OS가 한다. 놓으면 저장하고, 렌더러가 window_moved 애널리틱스를 남기도록 알린다 */
+export function saveOnMoveOrResize(win: BrowserWindow) {
+  const save = (kind: 'move' | 'resize') => win.webContents.send('window-bounds-saved', { ...saveWindowBounds(win), kind });
+  win.on('moved', () => save('move'));
+  win.on('resized', () => save('resize'));
+}
 
 /** 저장된 좌표가 현재 모니터 밖(듀얼 → 단일)이면 가장 가까운 모니터 작업영역 안으로 당긴다 */
 const clampToDisplay = (bounds: Rectangle): Rectangle => {
@@ -61,41 +62,4 @@ export function resetWindowBounds(win: BrowserWindow) {
     y: Math.round(area.y + (area.height - RESET_SIZE.height) / 2)
   });
   saveWindowBounds(win);
-}
-
-/** 드래그 시작 시 창 bounds와 커서 이동량(dx, dy)으로 새 bounds를 구한다. 반대쪽 가장자리는 고정한다. */
-export function dragBounds(start: Rectangle, edge: DragEdge, dx: number, dy: number): Rectangle {
-  if (edge === 'move') return { ...start, x: start.x + dx, y: start.y + dy };
-
-  let { x, y, width, height } = start;
-  if (edge.includes('e')) width = Math.max(MIN_SIZE.width, start.width + dx);
-  if (edge.includes('s')) height = Math.max(MIN_SIZE.height, start.height + dy);
-  if (edge.includes('w')) {
-    width = Math.max(MIN_SIZE.width, start.width - dx);
-    x = start.x + start.width - width;
-  }
-  if (edge.includes('n')) {
-    height = Math.max(MIN_SIZE.height, start.height - dy);
-    y = start.y + start.height - height;
-  }
-  return { x, y, width, height };
-}
-
-// 커서는 메인이 직접 읽는다. 렌더러는 "시작·움직임·끝"만 알린다
-let drag: { edge: DragEdge; start: Rectangle; cursor: Point } | null = null;
-
-export function beginDrag(win: BrowserWindow, edge: DragEdge) {
-  drag = { edge, start: getWindowBounds(win), cursor: screen.getCursorScreenPoint() };
-}
-
-export function dragMove(win: BrowserWindow) {
-  if (!drag) return;
-  const cursor = screen.getCursorScreenPoint();
-  setWindowBounds(win, dragBounds(drag.start, drag.edge, cursor.x - drag.cursor.x, cursor.y - drag.cursor.y));
-}
-
-/** 드래그를 끝내고 최종 bounds를 저장해 돌려준다 */
-export function endDrag(win: BrowserWindow) {
-  drag = null;
-  return saveWindowBounds(win);
 }

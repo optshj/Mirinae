@@ -5,7 +5,7 @@ import { join } from 'path';
 import { initTray } from './tray';
 import { initAutoUpdater } from './autoUpdate';
 import { registerIPCHandlers } from './ipcHandler';
-import { loadWindowBounds, setWindowBounds } from './windowBounds';
+import { loadWindowBounds, MIN_SIZE, saveOnMoveOrResize, setWindowBounds } from './windowBounds';
 import { attachWallpaper } from './wallpaper';
 import { handleRendererProtocol, loadRenderer, registerRendererScheme } from './bundleUpdate';
 import * as Sentry from '@sentry/electron/main';
@@ -38,6 +38,11 @@ function createWindow(): void {
     ...savedBounds,
     show: false,
     frame: false,
+    // 이동(헤더 -webkit-app-region: drag)·크기 조절(가장자리 5px)은 OS가 한다. 자식 창이어도 동작한다
+    // 헤더 더블클릭이 바탕화면 전체로 최대화하지 않게 막는다
+    maximizable: false,
+    minWidth: MIN_SIZE.width,
+    minHeight: MIN_SIZE.height,
     focusable: true,
     transparent: true,
     skipTaskbar: true,
@@ -60,6 +65,7 @@ function createWindow(): void {
     mainWindow.show();
     attachWallpaper(mainWindow);
     setWindowBounds(mainWindow, savedBounds);
+    saveOnMoveOrResize(mainWindow);
   });
 
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());

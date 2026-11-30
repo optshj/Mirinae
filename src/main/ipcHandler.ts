@@ -4,7 +4,6 @@ import { mainWindow } from '.';
 import { restoreSession, logoutGoogleOAuth, loginGoogleOAuth, googleRequest } from './oauth';
 import { RENDERER_URL_PREFIX } from './bundleUpdate';
 import { store } from './store';
-import { beginDrag, DRAG_EDGES, dragMove, endDrag, type DragEdge } from './windowBounds';
 
 export const isTrustedSender = (event: IpcMainEvent | IpcMainInvokeEvent) => {
   const frame = event.senderFrame;
@@ -28,15 +27,6 @@ export const registerIPCHandlers = () => {
   });
 
   ipcMain.on('quit-app', () => app.quit());
-
-  // 창은 바탕화면에 붙은 채로 옮긴다. 커서 위치는 메인이 직접 읽어서 좌표계·DPI 변환을 한 곳에서 처리한다
-  ipcMain.on('window-drag-start', (event, edge: DragEdge) => {
-    if (!isTrustedSender(event) || !DRAG_EDGES.includes(edge)) return;
-    beginDrag(mainWindow, edge);
-  });
-  ipcMain.on('window-drag-move', () => dragMove(mainWindow));
-  // 렌더러가 window_moved 애널리틱스를 남길 수 있도록 최종 bounds를 돌려준다
-  ipcMain.handle('window-drag-end', () => endDrag(mainWindow));
 
   // 일정 알림 활성화
   ipcMain.handle('get-notifications-enabled', () => store.get('notifications-enabled'));

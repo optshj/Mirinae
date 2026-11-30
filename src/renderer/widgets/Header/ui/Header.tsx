@@ -8,7 +8,6 @@ import { FlipCalendarButton } from '@/features/flip';
 import { MiniViewButton } from '@/features/mini-view';
 import { RefreshButton } from '@/features/refresh';
 import { GuideButton } from '@/features/guide';
-import { startWindowDrag } from '@/features/window-drag';
 import { CalendarListButton } from '@/features/event';
 
 import { SettingsMegaMenu } from './SettingsMegaMenu';
@@ -22,11 +21,7 @@ export function Header({
   handleToday
 }: Pick<DateProps, 'displayMonth' | 'year' | 'handlePrevMonth' | 'handleNextMonth' | 'isCurrentMonth' | 'handleToday'>) {
   return (
-    <div
-      className="bg-surface text-primary flex w-full flex-row items-center justify-between rounded-t-xl px-6 py-3 transition-[border-radius,padding] duration-300 ease-in-out [html.flip-calendar_&]:rounded-b-xl [html.mini-view_&]:rounded-b-none [html.mini-view_&]:px-5 [html.mini-view_&]:py-3"
-      // 헤더 빈 곳을 끌면 창을 옮긴다 (버튼·제목 위에서는 시작하지 않는다)
-      onPointerDown={(e) => e.target === e.currentTarget && startWindowDrag(e, 'move')}
-    >
+    <div className="bg-surface text-primary flex w-full flex-row items-center justify-between rounded-t-xl px-6 py-3 transition-[border-radius,padding] duration-300 ease-in-out [-webkit-app-region:drag] *:[-webkit-app-region:no-drag] [html.flip-calendar_&]:rounded-b-xl [html.mini-view_&]:rounded-b-none [html.mini-view_&]:px-5 [html.mini-view_&]:py-3">
       <div className="flex flex-row items-center p-2 [html.mini-view_&]:p-0">
         <ChevronLeft strokeWidth={1} onClick={handlePrevMonth} className="cursor-pointer [html.mini-view_&]:size-6" />
         <div className="min-w-40 text-center text-xl font-semibold [html.mini-view_&]:min-w-28 [html.mini-view_&]:text-base">

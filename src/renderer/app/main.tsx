@@ -23,6 +23,14 @@ if (localStorage.getItem('miniView') === 'true') {
   document.documentElement.classList.add('mini-view');
 }
 
+// OS 가장자리로 창 크기를 바꾸는 동안 높이 트랜지션을 끈다 (창 크기를 따라가느라 출렁이지 않게)
+let resizingTimer = 0;
+window.addEventListener('resize', () => {
+  document.documentElement.classList.add('resizing');
+  clearTimeout(resizingTimer);
+  resizingTimer = window.setTimeout(() => document.documentElement.classList.remove('resizing'), 150);
+});
+
 const bgOpacity = localStorage.getItem('bgOpacity') ?? '1';
 document.documentElement.style.setProperty('--bg-opacity', bgOpacity);
 
@@ -35,6 +43,7 @@ window.api.getAppVersion().then((appVersion) => {
     bg_opacity: bgOpacity
   });
 });
+window.api.onWindowBoundsSaved((bounds) => posthog.capture('window_moved', bounds));
 window.api.onUpdateAvailable(({ currentVersion, newVersion }) => {
   posthog.capture('update_available', { current_version: currentVersion, new_version: newVersion });
 });

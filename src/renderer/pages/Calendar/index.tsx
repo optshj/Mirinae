@@ -3,7 +3,6 @@ import { useDate } from '@/shared/hooks/useDate';
 import { Header } from '@/widgets/Header';
 import { Footer } from '@/widgets/Footer';
 import { CalendarGrid, MiniCalendarGrid } from '@/widgets/Calendar';
-import { ResizeHandles } from '@/features/window-drag';
 import { FooterToggleTab } from '@/features/flip';
 import { UpdateNotification } from '@/entities/update';
 
@@ -22,7 +21,6 @@ export function Calendar() {
         <MiniCalendarGrid days={days} month={month} />
       </div>
       <UpdateNotification />
-      <ResizeHandles />
     </div>
   );
 }
