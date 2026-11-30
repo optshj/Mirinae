@@ -1,9 +1,6 @@
 import { screen, type BrowserWindow, type Rectangle } from 'electron';
 import { store } from './store';
 
-// 창 위치·크기는 이 모듈로만 다룬다. 밖에서 쓰는 bounds는 전부 화면 절대 좌표(DIP)이고,
-// 바탕화면에 붙은 창의 좌표계(가상 화면 원점 기준) 변환과 저장은 안에서 처리한다.
-export const MIN_SIZE = { width: 560, height: 420 };
 const RESET_SIZE = { width: 1200, height: 800 };
 
 const shiftByVirtualOrigin = (bounds: Rectangle, sign: 1 | -1): Rectangle => {
