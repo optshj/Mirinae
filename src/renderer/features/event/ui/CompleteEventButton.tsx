@@ -3,7 +3,7 @@ import { useCompleteEvent } from '@/entities/event';
 import { CalendarEvent } from '@/shared/types/EventType';
 import { posthog } from '@/shared/lib/posthog';
 import { showUndoToast } from '@/shared/ui/sonner';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 
 export function CompleteEventButton({ event }: { event: CalendarEvent }) {
   const { completeEvent } = useCompleteEvent();
@@ -21,10 +21,13 @@ export function CompleteEventButton({ event }: { event: CalendarEvent }) {
   };
 
   return (
-    <Tooltip content={completed ? '미완료로 표시하기' : '일정 완료하기'}>
-      <button onClick={handleToggleComplete} tabIndex={-1} className={`flex h-8 w-8 items-center justify-center ${completed ? 'opacity-25' : ''}`}>
-        <Check strokeWidth={1.5} size={18} />
-      </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button onClick={handleToggleComplete} className={`flex h-8 w-8 items-center justify-center ${completed ? 'opacity-25' : ''}`}>
+          <Check strokeWidth={1.5} size={18} />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{completed ? '미완료로 표시하기' : '일정 완료하기'}</TooltipContent>
     </Tooltip>
   );
 }

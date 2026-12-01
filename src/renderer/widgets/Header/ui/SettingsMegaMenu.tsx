@@ -3,7 +3,6 @@ import { Calendar, Monitor, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 
 import { LoginButton } from '@/features/user';
-import { MoveActiveButton } from '@/features/move';
 import { AskButton } from '@/features/ask';
 import { OpacityButton } from '@/features/opacity';
 import { DarkModeButton } from '@/features/darkmode';
@@ -26,7 +25,7 @@ const CATEGORIES: Category[] = [
   { id: 'calendar', label: '캘린더', icon: Calendar }
 ];
 
-export function SettingsMegaMenu({ onMoveStart }: { onMoveStart?: () => void }) {
+export function SettingsMegaMenu() {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('general');
 
   return (
@@ -37,9 +36,7 @@ export function SettingsMegaMenu({ onMoveStart }: { onMoveStart?: () => void }) 
           return (
             <div
               key={id}
-              tabIndex={-1}
               onClick={() => setActiveCategory(id)}
-              onKeyDown={(event) => event.preventDefault()}
               className={cn(
                 'flex flex-col items-center gap-1 rounded-lg py-2 text-center text-xs leading-none transition-colors',
                 isActive ? 'bg-main-color/25 text-primary font-semibold' : 'text-secondary hover:bg-main-color/10 hover:text-primary'
@@ -56,7 +53,6 @@ export function SettingsMegaMenu({ onMoveStart }: { onMoveStart?: () => void }) 
         {activeCategory === 'general' && (
           <>
             <LoginButton />
-            <MoveActiveButton onStart={onMoveStart} />
             <NotificationSettingButton />
             <AskButton />
             <QuitAppButton />

@@ -70,8 +70,7 @@ function Event({ event, completeButton, deleteButton }: { event: CalendarEvent; 
 
   return (
     <div
-      data-hoverable={isReadOnly ? undefined : ''}
-      className={`relative flex items-center justify-between rounded-xl p-3 transition-colors data-hovered:bg-(--event-color)/50 dark:saturate-70 [html.show-event-form_&]:hidden event-color-${event.colorId} bg-(--event-color)/20`}
+      className={`relative flex items-center justify-between rounded-xl p-3 transition-colors ${isReadOnly ? '' : 'hover:bg-(--event-color)/50'} dark:saturate-70 [html.show-event-form_&]:hidden event-color-${event.colorId} bg-(--event-color)/20`}
       onClick={(e) => {
         if (isReadOnly) e.stopPropagation();
       }}

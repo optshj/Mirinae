@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { CalendarEvent } from '@/shared/types/EventType';
 import { posthog } from '@/shared/lib/posthog';
 import { showUndoToast } from '@/shared/ui/sonner';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 
 export function DeleteEventButton({ event }: { event: CalendarEvent }) {
@@ -32,17 +32,19 @@ export function DeleteEventButton({ event }: { event: CalendarEvent }) {
 
   if (!isRecurring) {
     return (
-      <Tooltip content="일정 삭제하기">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDelete('일정을 삭제했어요', { eventId: event.id });
-          }}
-          tabIndex={-1}
-          className="flex h-8 w-8 items-center justify-center"
-        >
-          <X strokeWidth={1.5} size={18} />
-        </button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete('일정을 삭제했어요', { eventId: event.id });
+            }}
+            className="flex h-8 w-8 items-center justify-center"
+          >
+            <X strokeWidth={1.5} size={18} />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>일정 삭제하기</TooltipContent>
       </Tooltip>
     );
   }
@@ -50,10 +52,13 @@ export function DeleteEventButton({ event }: { event: CalendarEvent }) {
   return (
     <div onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
       <DropdownMenu>
-        <Tooltip content="일정 삭제하기">
-          <DropdownMenuTrigger tabIndex={-1} className="flex h-8 w-8 items-center justify-center">
-            <X strokeWidth={1.5} size={18} />
-          </DropdownMenuTrigger>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger className="flex h-8 w-8 items-center justify-center">
+              <X strokeWidth={1.5} size={18} />
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent>일정 삭제하기</TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => handleDelete('일정을 삭제했어요', { eventId: event.id })}>이 일정만 삭제</DropdownMenuItem>

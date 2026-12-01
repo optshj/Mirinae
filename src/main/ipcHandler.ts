@@ -1,11 +1,9 @@
 import { ipcMain, app, shell, Notification, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import log from 'electron-log';
 import { mainWindow } from '.';
-import { toScreenBounds, toWallpaperBounds } from './wallpaperBounds';
 import { restoreSession, logoutGoogleOAuth, loginGoogleOAuth, googleRequest } from './oauth';
 import { RENDERER_URL_PREFIX } from './bundleUpdate';
 import { store } from './store';
-import { attachWallpaper, detachWallpaper } from './wallpaper';
 
 export const isTrustedSender = (event: IpcMainEvent | IpcMainInvokeEvent) => {
   const frame = event.senderFrame;
@@ -30,23 +28,12 @@ export const registerIPCHandlers = () => {
 
   ipcMain.on('quit-app', () => app.quit());
 
-  ipcMain.on('start-dragging', (_, options?: { resizable?: boolean }) => {
-    detachWallpaper(mainWindow);
-    mainWindow.setBounds(toScreenBounds(mainWindow.getBounds()));
-    mainWindow.setResizable(options?.resizable ?? true);
-  });
-
-  // 렌더러가 window_moved 애널리틱스를 남길 수 있도록 최종 bounds를 돌려준다
-  ipcMain.handle('stop-dragging', () => {
-    mainWindow.setResizable(false);
-
-    const bounds = mainWindow.getBounds();
-
-    attachWallpaper(mainWindow);
-    mainWindow.setBounds(toWallpaperBounds(bounds));
-    store.set('window-bounds', bounds);
-
-    return bounds;
+  // 미니뷰: 창 크기는 그대로 두고 이 영역 밖은 창에서 잘라 내 바탕화면이 클릭되게 한다. null이면 창 전체
+  ipcMain.on('set-click-area', (event, rect: Electron.Rectangle | null) => {
+    if (!isTrustedSender(event)) return;
+    if (rect === null) return mainWindow.setShape([]);
+    if (![rect?.x, rect?.y, rect?.width, rect?.height].every(Number.isFinite)) return;
+    mainWindow.setShape([{ x: Math.floor(rect.x), y: Math.floor(rect.y), width: Math.ceil(rect.width), height: Math.ceil(rect.height) }]);
   });
 
   // 일정 알림 활성화

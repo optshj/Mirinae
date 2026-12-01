@@ -21,7 +21,7 @@ export function PalletteDropdown({ colorId, setColorId }: PalletteDropdownProps)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" tabIndex={-1} className="text-primary -ml-2 h-7 min-w-0 gap-1.5 px-2 font-semibold data-[state=open]:bg-neutral-100 dark:data-[state=open]:bg-neutral-800">
+        <Button variant="ghost" className="text-primary -ml-2 h-7 min-w-0 gap-1.5 px-2 font-semibold data-[state=open]:bg-neutral-100 dark:data-[state=open]:bg-neutral-800">
           <span className={`event-color-${colorId} size-2.5 shrink-0 rounded-full bg-(--event-color) dark:saturate-70`} />
           <span className="truncate text-sm">{labels[colorId] || '색상별 일정'}</span>
           <ChevronDown className="text-secondary" />

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { HangulInput } from '@/shared/ui/input';
 import { Switch } from '@/shared/ui/switch';
 import { Kbd } from '@/shared/ui/kbd';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Input } from '@/shared/ui/input';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { RangePicker } from '@/shared/ui/range-picker';
 
 import { ColorChips } from './ColorChips';
@@ -76,13 +76,14 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
     <>
       {showForm ? (
         <form onSubmit={handleSubmit} className={`mx-auto flex w-full max-w-sm flex-col gap-5 event-color-${form.colorId} dark:saturate-70`} id={formId}>
-          <HangulInput
+          <Input
             id="summary"
             placeholder="제목을 입력하세요"
             className={`text-primary w-full border-b py-2 text-base font-medium dark:saturate-70`}
             type="text"
             value={form.summary}
-            onChange={(newSummary) => updateForm('summary', newSummary)}
+            onChange={(e) => updateForm('summary', e.target.value)}
+            autoComplete="off"
             autoFocus
           />
 
@@ -91,14 +92,15 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
             <RangePicker start={form.startDate} end={form.endDate} onChange={(end) => updateForm('endDate', end)} />
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
               <span className="text-secondary text-sm font-medium">종일</span>
-              <Tooltip
-                content={
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Switch onClick={() => updateForm('allDay', !form.allDay)} isOn={form.allDay} />
+                </TooltipTrigger>
+                <TooltipContent>
                   <span className="flex items-center gap-1">
                     단축키 <Kbd className="bg-white/20 text-white/90">Ctrl + D</Kbd>
                   </span>
-                }
-              >
-                <Switch onClick={() => updateForm('allDay', !form.allDay)} isOn={form.allDay} />
+                </TooltipContent>
               </Tooltip>
             </div>
           </div>
@@ -143,16 +145,17 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
             >
               취소
             </button>
-            <Tooltip
-              content={
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="submit" className={`rounded-lg bg-(--event-color) px-6 py-1.5 font-semibold text-white transition-transform hover:scale-105 dark:saturate-70`}>
+                  {submitButtonText}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
                 <span className="flex items-center gap-1">
                   단축키 <Kbd className="bg-white/20 text-white/90">Ctrl + Enter</Kbd>
                 </span>
-              }
-            >
-              <button type="submit" className={`rounded-lg bg-(--event-color) px-6 py-1.5 font-semibold text-white transition-transform hover:scale-105 dark:saturate-70`}>
-                {submitButtonText}
-              </button>
+              </TooltipContent>
             </Tooltip>
           </div>
         </form>

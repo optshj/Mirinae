@@ -1,12 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-export interface WindowBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 export interface UpdateInfo {
   currentVersion: string;
   newVersion: string;
@@ -25,9 +18,6 @@ export interface Api {
   googleRequest: (url: string, init?: { method?: string; body?: string }) => Promise<{ status: number; body: unknown }>;
   onAuthExpired: (callback: () => void) => () => void;
 
-  startDragging: (options?: { resizable?: boolean }) => void;
-  stopDragging: () => Promise<WindowBounds>;
-
   getNotificationsEnabled: () => Promise<boolean>;
   setNotificationsEnabled: (value: boolean) => void;
   getNotificationLeadMinutes: () => Promise<number>;
@@ -35,8 +25,8 @@ export interface Api {
   showNotification: (payload: { title: string; body: string }) => void;
 
   quitApp: () => void;
+  setClickArea: (rect: Electron.Rectangle | null) => void;
 
-  onUpdateClickable: (callback: (isExplorer: boolean) => void) => () => void;
   onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void;
   onUpdateDownloaded: (callback: (info: UpdateInfo) => void) => () => void;
   installUpdate: () => void;
@@ -60,10 +50,8 @@ const api = {
     return () => ipcRenderer.removeListener('auth-expired', listener);
   },
 
-  startDragging: (options) => ipcRenderer.send('start-dragging', options),
-  stopDragging: () => ipcRenderer.invoke('stop-dragging'),
-
   quitApp: () => ipcRenderer.send('quit-app'),
+  setClickArea: (rect: Electron.Rectangle | null) => ipcRenderer.send('set-click-area', rect),
 
   getNotificationsEnabled: () => ipcRenderer.invoke('get-notifications-enabled'),
   setNotificationsEnabled: (value: boolean) => ipcRenderer.send('set-notifications-enabled', value),
@@ -71,11 +59,6 @@ const api = {
   setNotificationLeadMinutes: (value: number) => ipcRenderer.send('set-notification-lead-minutes', value),
   showNotification: (payload: { title: string; body: string }) => ipcRenderer.send('show-notification', payload),
 
-  onUpdateClickable: (callback: (isExplorer: boolean) => void) => {
-    const listener = (_, isExplorer: boolean) => callback(isExplorer);
-    ipcRenderer.on('update-clickable', listener);
-    return () => ipcRenderer.removeListener('update-clickable', listener);
-  },
   onUpdateAvailable: (callback) => {
     const listener = (_, info) => callback(info);
     ipcRenderer.on('update-available', listener);

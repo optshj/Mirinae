@@ -13,10 +13,6 @@
   outline: none !important;
 }
 
-html.disable-click * {
-  pointer-events: none;
-}
-
 @keyframes toast-countdown {
   to {
     stroke-dashoffset: 81.68;

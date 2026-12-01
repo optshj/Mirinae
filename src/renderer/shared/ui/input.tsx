@@ -1,142 +1,105 @@
-import React, { useState, InputHTMLAttributes, useEffect, useRef } from 'react';
 import Hangul from 'hangul-js';
-import { convertEngToKor } from '../lib/en2kr';
 
-interface HangulInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
-  value: string;
-  onChange: (newValue: string) => void;
+const JAMO: Record<string, [string, string]> = {
+  KeyQ: ['ㅂ', 'ㅃ'],
+  KeyW: ['ㅈ', 'ㅉ'],
+  KeyE: ['ㄷ', 'ㄸ'],
+  KeyR: ['ㄱ', 'ㄲ'],
+  KeyT: ['ㅅ', 'ㅆ'],
+  KeyY: ['ㅛ', 'ㅛ'],
+  KeyU: ['ㅕ', 'ㅕ'],
+  KeyI: ['ㅑ', 'ㅑ'],
+  KeyO: ['ㅐ', 'ㅒ'],
+  KeyP: ['ㅔ', 'ㅖ'],
+  KeyA: ['ㅁ', 'ㅁ'],
+  KeyS: ['ㄴ', 'ㄴ'],
+  KeyD: ['ㅇ', 'ㅇ'],
+  KeyF: ['ㄹ', 'ㄹ'],
+  KeyG: ['ㅎ', 'ㅎ'],
+  KeyH: ['ㅗ', 'ㅗ'],
+  KeyJ: ['ㅓ', 'ㅓ'],
+  KeyK: ['ㅏ', 'ㅏ'],
+  KeyL: ['ㅣ', 'ㅣ'],
+  KeyZ: ['ㅋ', 'ㅋ'],
+  KeyX: ['ㅌ', 'ㅌ'],
+  KeyC: ['ㅊ', 'ㅊ'],
+  KeyV: ['ㅍ', 'ㅍ'],
+  KeyB: ['ㅠ', 'ㅠ'],
+  KeyN: ['ㅜ', 'ㅜ'],
+  KeyM: ['ㅡ', 'ㅡ']
+};
+const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/g;
+
+type Edit = { text: string; caret: number };
+
+/** 자모 하나(또는 그냥 글자)를 친다. composing이면 커서 앞 글자에 이어 붙여 다시 조합한다 (안 + ㅕ → 아녀) */
+function typeJamo(text: string, start: number, end: number, jamo: string, composing: boolean): Edit {
+  if (composing && start === end && start > 0) {
+    const assembled = Hangul.assemble([...Hangul.disassemble(text[start - 1]), jamo]);
+    return { text: text.slice(0, start - 1) + assembled + text.slice(end), caret: start - 1 + assembled.length };
+  }
+  return { text: text.slice(0, start) + jamo + text.slice(end), caret: start + jamo.length };
 }
-export function HangulInput({ value, onChange, ...props }: HangulInputProps) {
-  const [inputMode, setInputMode] = useState<'ko' | 'en'>('ko');
-  const inputRef = useRef<HTMLInputElement>(null);
-  const cursorRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (cursorRef.current !== null && inputRef.current) {
-      inputRef.current.setSelectionRange(cursorRef.current, cursorRef.current);
-      cursorRef.current = null;
-    }
-  }, [value]);
+/** 조합 중 백스페이스: 커서 앞 글자에서 자모 하나만 지운다 (괜 → 괘 → 과 → ㄱ → '') */
+function eraseJamo(text: string, caret: number): Edit {
+  const jamos = Hangul.disassemble(text[caret - 1]);
+  jamos.pop();
+  const assembled = Hangul.assemble(jamos);
+  return { text: text.slice(0, caret - 1) + assembled + text.slice(caret), caret: caret - 1 + assembled.length };
+}
 
-  useEffect(() => {
-    if (props.autoFocus && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [props.autoFocus]);
+/** React 제어 입력칸도 onChange가 불리도록 값을 바꾸고 input 이벤트를 낸다 */
+function apply(input: HTMLInputElement, { text, caret }: Edit) {
+  input.setRangeText(text, 0, input.value.length);
+  input.setSelectionRange(caret, caret);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'HangulMode' || (e.shiftKey && e.code === 'Space')) {
-      e.preventDefault();
-      setInputMode((prev) => (prev === 'ko' ? 'en' : 'ko'));
+/** 입력칸 ref에 붙여 리스너를 단다 */
+function hangulIme(input: HTMLInputElement | null) {
+  if (!input || window.api.platform !== 'win32') return;
+  let composing = false;
+  const stop = () => (composing = false);
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Process') {
+      if (e.key !== 'Shift') stop();
       return;
     }
-    if (e.ctrlKey && (e.key === 'a' || e.key === 'A')) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const start = input.selectionStart ?? 0;
+    const end = input.selectionEnd ?? 0;
+    const jamo = JAMO[e.code];
+    if (jamo) {
       e.preventDefault();
-      inputRef.current?.select();
-      return;
-    }
-
-    const input = inputRef.current;
-    if (!input) {
-      return;
-    }
-
-    const start = input.selectionStart || 0;
-    const end = input.selectionEnd || 0;
-
-    // 현재 커서 기준 앞/뒤 문자열 분리
-    const textBefore = value.substring(0, start);
-    const textAfter = value.substring(end);
-
-    if (e.key === 'Backspace') {
+      apply(input, typeJamo(input.value, start, end, jamo[e.shiftKey ? 1 : 0], composing));
+      composing = true;
+    } else if (e.code === 'Backspace' && composing && start === end && start) {
       e.preventDefault();
-
-      if (start !== end) {
-        const newValue = value.substring(0, start) + value.substring(end);
-        onChange(newValue);
-        cursorRef.current = start;
-        return;
-      }
-
-      if (textBefore.length === 0) {
-        return;
-      }
-
-      if (inputMode === 'ko') {
-        const lastChar = textBefore.slice(-1);
-        const prefix = textBefore.slice(0, -1);
-
-        const disassembled = Hangul.disassemble(lastChar);
-
-        let newTextBefore = prefix;
-
-        if (disassembled.length > 1) {
-          disassembled.pop();
-          newTextBefore += Hangul.assemble(disassembled);
-        }
-
-        const newValue = newTextBefore + textAfter;
-        onChange(newValue);
-        cursorRef.current = newTextBefore.length;
-      } else {
-        const newValue = textBefore.slice(0, -1) + textAfter;
-        onChange(newValue);
-        cursorRef.current = start - 1;
-      }
-      return;
+      const edit = eraseJamo(input.value, start);
+      apply(input, edit);
+      composing = edit.caret === start; // 글자가 통째로 지워지면 조합 끝
+    } else {
+      stop(); // 스페이스·숫자·문장부호·방향키 등은 조합을 끝내고 그대로 둔다
     }
+  });
 
-    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-      e.preventDefault();
-
-      let newValue = '';
-      let nextCursorPos = 0;
-
-      if (inputMode === 'ko' && /[a-zA-Z]/.test(e.key)) {
-        const isShift = e.shiftKey;
-        const inputChar = isShift ? e.key.toUpperCase() : e.key.toLowerCase();
-        const korJamo = convertEngToKor(inputChar);
-
-        const lastChar = textBefore.slice(-1);
-        const prefix = textBefore.slice(0, -1);
-
-        if (Hangul.isComplete(lastChar) || Hangul.isConsonant(lastChar) || Hangul.isVowel(lastChar)) {
-          const disassembled = Hangul.disassemble(lastChar);
-          const newJamos = [...disassembled, korJamo];
-          const assembled = Hangul.assemble(newJamos);
-
-          newValue = prefix + assembled + textAfter;
-
-          nextCursorPos = prefix.length + assembled.length;
-        } else {
-          newValue = textBefore + korJamo + textAfter;
-          nextCursorPos = start + 1;
-        }
-      } else {
-        newValue = textBefore + e.key + textAfter;
-        nextCursorPos = start + 1;
-      }
-
-      onChange(newValue);
-      cursorRef.current = nextCursorPos;
-    }
-  };
-
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+  // IME가 탐색기 쪽에서 조합해 넘기는 완성 글자는 버린다 (위에서 직접 넣었다). 섞여 온 공백·숫자 등은 살린다
+  input.addEventListener('beforeinput', (e) => {
+    if (e.inputType !== 'insertText' || !e.data?.match(HANGUL)) return;
     e.preventDefault();
-    const pastedText = e.clipboardData.getData('text');
-    const input = inputRef.current;
-    if (!input) {
-      return;
-    }
+    const rest = e.data.replace(HANGUL, '');
+    if (!rest) return;
+    stop();
+    apply(input, typeJamo(input.value, input.selectionStart ?? 0, input.selectionEnd ?? 0, rest, false));
+  });
 
-    const start = input.selectionStart || 0;
-    const end = input.selectionEnd || 0;
+  input.addEventListener('pointerdown', stop);
+  input.addEventListener('blur', stop);
+}
 
-    const newValue = value.substring(0, start) + pastedText + value.substring(end);
-    onChange(newValue);
-    cursorRef.current = start + pastedText.length;
-  };
-
-  return <input spellCheck={false} ref={inputRef} {...props} value={value} onKeyDown={handleKeyDown} onPaste={handlePaste} autoComplete="off" />;
+/** 입력칸. Windows에선 바탕화면에 붙은 창에서도 한글 조합이 보이도록 hangulIme를 붙인다 */
+export function Input(props: React.ComponentProps<'input'>) {
+  return <input autoComplete="off" {...props} ref={hangulIme} />;
 }

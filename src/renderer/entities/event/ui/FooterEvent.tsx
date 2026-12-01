@@ -29,10 +29,10 @@ export function FooterEvent({ items, title, description, headerButton, hideDate 
 
         {pages > 1 && (
           <div className="ml-auto flex items-center">
-            <Button onClick={() => setPage(current - 1)} disabled={current === 0} variant="ghost" size="icon" className="size-7" tabIndex={-1}>
+            <Button onClick={() => setPage(current - 1)} disabled={current === 0} variant="ghost" size="icon" className="size-7">
               <ChevronUp size={18} />
             </Button>
-            <Button onClick={() => setPage(current + 1)} disabled={current === pages - 1} variant="ghost" size="icon" className="size-7" tabIndex={-1}>
+            <Button onClick={() => setPage(current + 1)} disabled={current === pages - 1} variant="ghost" size="icon" className="size-7">
               <ChevronDown size={18} />
             </Button>
           </div>
