@@ -1,5 +1,6 @@
 import koffi from 'koffi';
 import type { BrowserWindow } from 'electron';
+import * as Sentry from '@sentry/electron/main';
 
 const user32 = koffi.load('user32.dll');
 const FindWindowW = user32.func('intptr __stdcall FindWindowW(str16 cls, str16 title)');
@@ -10,14 +11,17 @@ const SetParent = user32.func('intptr __stdcall SetParent(intptr child, intptr p
 const SetWindowPos = user32.func('bool __stdcall SetWindowPos(intptr hwnd, intptr after, int x, int y, int cx, int cy, uint flags)');
 const SetForegroundWindow = user32.func('bool __stdcall SetForegroundWindow(intptr hwnd)');
 const SetFocus = user32.func('intptr __stdcall SetFocus(intptr hwnd)');
+const SetLayeredWindowAttributes = user32.func('bool __stdcall SetLayeredWindowAttributes(intptr hwnd, uint key, uint8 alpha, uint flags)');
 
 const GWL_STYLE = -16;
+const GWL_EXSTYLE = -20;
+const WS_EX_LAYERED = 0x80000;
+const LWA_ALPHA = 0x2;
 const WS_CHILD = 0x40000000;
 const WS_POPUP = 0x80000000;
 const HWND_TOP = 0;
 const SWP_NOSIZE_NOMOVE_NOACTIVATE = 0x0001 | 0x0002 | 0x0010;
 
-/** 아이콘 레이어를 담은 창. 보통 Progman이고, 다른 배경화면 앱이 WorkerW를 만들었으면 그 WorkerW다. */
 function findIconHost() {
   const progman = FindWindowW('Progman', null);
   if (FindWindowExW(progman, 0, 'SHELLDLL_DefView', null)) return progman;
@@ -31,14 +35,24 @@ function findIconHost() {
 export function attachWallpaper(window: BrowserWindow) {
   const hwnd = Number(window.getNativeWindowHandle().readBigUInt64LE(0));
   const host = findIconHost();
-  if (!host) return; // 아이콘 레이어를 찾지 못하면 부착하지 않고 그냥 창을 띄움.
 
-  SetWindowLongPtrW(hwnd, GWL_STYLE, (Number(GetWindowLongPtrW(hwnd, GWL_STYLE)) & ~WS_POPUP) | WS_CHILD);
-  SetParent(hwnd, host);
+  if (!host) {
+    Sentry.captureMessage('바탕화면 부착 실패: Progman을 찾지 못함', 'warning');
+    return;
+  }
+  Sentry.setTag('icon_host', host === FindWindowW('Progman', null) ? 'progman' : 'workerw');
+
+  const style = Number(GetWindowLongPtrW(hwnd, GWL_STYLE));
+  SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
+  if (!SetParent(hwnd, host)) {
+    SetWindowLongPtrW(hwnd, GWL_STYLE, style); // 부모 없는 자식 창으로 남지 않게 되돌린다
+    Sentry.captureMessage('바탕화면 부착 실패: SetParent', 'warning');
+    return;
+  }
   SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOSIZE_NOMOVE_NOACTIVATE);
+  SetWindowLongPtrW(hwnd, GWL_EXSTYLE, Number(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)) | WS_EX_LAYERED);
+  SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
 
-  // 다른 창 아래의 자식 창이라 클릭해도 키보드 포커스가 따라오지 않는다 (다른 앱에 남거나 아이콘 목록으로 간다).
-  // 클릭 직후 바탕화면을 활성화하고 포커스를 가져온다. 방금 입력을 받은 프로세스라 포그라운드 전환이 허용된다.
   window.webContents.on('input-event', (_, input) => {
     if (input.type !== 'mouseDown') return;
     SetForegroundWindow(host);
