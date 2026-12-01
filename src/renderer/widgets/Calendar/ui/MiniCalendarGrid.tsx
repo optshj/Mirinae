@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
-import { useMemo, useRef } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useCalendarItems, getEventRange } from '@/entities/event';
 import { DateProps } from '@/shared/hooks/useDate';
 import { cn } from '@/shared/lib/utils';
-import { useHover } from '@/shared/hooks/useHover';
 
 const MAX_DOTS = 3;
 
@@ -16,9 +15,8 @@ interface DayEvent {
 
 export function MiniCalendarGrid({ days, month }: Pick<DateProps, 'days' | 'month'>) {
   const { items } = useCalendarItems();
-  const gridRef = useRef<HTMLDivElement>(null);
   // 미니뷰는 창이 작아 hover만으로 일정을 훑어봐야 해서 호버된 칸에 팝오버를 띄운다
-  const hoveredKey = useHover(gridRef)?.dataset.date ?? null;
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
   const eventsByDate = useMemo(() => {
     const map: Record<string, DayEvent[]> = {};
@@ -51,7 +49,7 @@ export function MiniCalendarGrid({ days, month }: Pick<DateProps, 'days' | 'mont
         </div>
       </div>
 
-      <div ref={gridRef} className="grid grid-cols-7 grid-rows-6">
+      <div className="grid grid-cols-7 grid-rows-6" onPointerLeave={() => setHoveredKey(null)}>
         {days.map((date, i) => {
           const isCurrentMonth = date.getMonth() === month;
           const isToday = dayjs(date).isSame(dayjs(), 'day');
@@ -64,8 +62,8 @@ export function MiniCalendarGrid({ days, month }: Pick<DateProps, 'days' | 'mont
             <div
               key={dateKey}
               data-date={dateKey}
-              data-hoverable
-              className="data-hovered:bg-main-color/20 relative flex h-14 flex-col items-center justify-center gap-1.5 rounded-md transition-colors"
+              onPointerEnter={() => setHoveredKey(dateKey)}
+              className="hover:bg-main-color/20 relative flex h-14 flex-col items-center justify-center gap-1.5 rounded-md transition-colors"
             >
               <div className={cn('-mt-1.5 flex flex-col items-center gap-1.5', !isCurrentMonth && 'opacity-40')}>
                 <div className={`flex h-7 w-7 items-center justify-center rounded-md text-sm tracking-tighter ${isToday ? 'bg-red-400 text-white' : 'text-primary'}`}>{date.getDate()}</div>

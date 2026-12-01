@@ -1,15 +1,14 @@
-import { app, BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import { electronApp, optimizer } from '@electron-toolkit/utils';
 import AutoLaunch from 'auto-launch';
 import { join } from 'path';
+import { randomUUID } from 'crypto';
+import { store } from './store';
 import { initTray } from './tray';
 import { initAutoUpdater } from './autoUpdate';
 import { registerIPCHandlers } from './ipcHandler';
-import { store } from './store';
-import { clampToDisplay, toWallpaperBounds } from './wallpaperBounds';
-import { startActiveWindowWatcher, stopActiveWindowWatcher } from './activeWindow';
+import { loadWindowBounds, saveOnMoveOrResize, setWindowBounds } from './windowBounds';
 import { attachWallpaper } from './wallpaper';
-import { dropDuplicateKeyInput } from './keyInput';
 import { handleRendererProtocol, loadRenderer, registerRendererScheme } from './bundleUpdate';
 import * as Sentry from '@sentry/electron/main';
 import { REPORT_INTERVAL_MS, startPerformanceMetrics } from './performanceMetrics';
@@ -34,20 +33,18 @@ Sentry.init({
   integrations: app.isPackaged ? [Sentry.nodeRuntimeMetricsIntegration({ collectionIntervalMs: REPORT_INTERVAL_MS })] : []
 });
 
+if (!store.get('install-id')) store.set('install-id', randomUUID());
+Sentry.setUser({ id: store.get('install-id') });
+
 function createWindow(): void {
-  const { height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
-  const saved = store.get('window-bounds');
-  const savedBounds = clampToDisplay({
-    x: saved.x || 0,
-    y: saved.y || 0,
-    width: saved.width,
-    height: saved.height || screenHeight
-  });
+  const savedBounds = loadWindowBounds();
 
   mainWindow = new BrowserWindow({
     ...savedBounds,
     show: false,
     frame: false,
+    minWidth: 640,
+    minHeight: 420,
     focusable: true,
     transparent: true,
     skipTaskbar: true,
@@ -69,10 +66,15 @@ function createWindow(): void {
     mainWindow.setMenu(null);
     mainWindow.show();
     attachWallpaper(mainWindow);
-    mainWindow.setBounds(toWallpaperBounds(savedBounds));
+    setWindowBounds(mainWindow, savedBounds);
+    saveOnMoveOrResize(mainWindow);
+
+    const gpuCompositing = app.getGPUFeatureStatus().gpu_compositing;
+    if (!gpuCompositing.startsWith('enabled')) {
+      Sentry.captureMessage('GPU 합성 꺼짐: 창이 안 보일 수 있음', { level: 'warning', tags: { gpu_compositing: gpuCompositing } });
+    }
   });
 
-  dropDuplicateKeyInput(mainWindow);
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
@@ -87,7 +89,6 @@ app.whenReady().then(() => {
   registerIPCHandlers();
   loadRenderer(mainWindow);
   initAutoUpdater();
-  startActiveWindowWatcher(mainWindow);
   startPerformanceMetrics();
 
   app.on('activate', () => {
@@ -99,8 +100,5 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  stopActiveWindowWatcher();
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
+  if (process.platform !== 'darwin') app.quit();
 });

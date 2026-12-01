@@ -58,7 +58,7 @@ export function CalendarGrid({ days, month }: Pick<DateProps, 'days' | 'month'>)
   const monthSegments = useMemo(() => buildMonthSegments(laneItems, weekRanges, maxLanes), [laneItems, weekRanges, maxLanes]);
 
   return (
-    <div className="bg-surface flex flex-1 flex-col overflow-hidden rounded-b-xl [html:not(.flip-footer)_&]:rounded-b-none">
+    <div className="bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-xl [html:not(.flip-footer)_&]:rounded-b-none">
       <div className="bg-background-primary grid grid-cols-7 py-2 text-center">
         <div className="text-red-400" aria-label="일요일">
           일
@@ -73,7 +73,7 @@ export function CalendarGrid({ days, month }: Pick<DateProps, 'days' | 'month'>)
         </div>
       </div>
 
-      <div ref={weeksRef} className="grid h-[calc(100vh-18.75rem)] grid-rows-6 transition-all duration-300 ease-in-out [html.flip-footer_&]:h-[calc(100vh-6.75rem)] [html.resizable_&]:transition-none">
+      <div ref={weeksRef} className="grid min-h-0 flex-1 grid-rows-6">
         {weekArray.map((week, weekIndex) => (
           <WeekRow
             key={weekIndex}
@@ -134,8 +134,11 @@ function WeekRow({ week, month, visible, overflowByDate, maxLanes, holidays, onP
           <div
             key={dateKey}
             data-date={dateKey}
-            data-hoverable={draggingEventId === null ? '' : undefined}
-            className={cn('data-hovered:bg-main-color/20 @container flex h-full w-full flex-col overflow-hidden rounded-md transition-colors', isDropPreview && 'bg-main-color/10')}
+            className={cn(
+              '@container flex h-full w-full flex-col overflow-hidden rounded-md transition-colors',
+              draggingEventId === null && 'hover:bg-main-color/20',
+              isDropPreview && 'bg-main-color/10'
+            )}
             onDoubleClick={() => onPickDate(date)}
           >
             <div className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 p-1 font-semibold ${isCurrentMonth ? 'text-primary' : 'text-secondary'}`}>

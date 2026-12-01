@@ -4,7 +4,7 @@ import { useAddEvent } from '@/entities/event';
 import { EventForm } from './components/EventForm';
 import { FormState } from '../types/FormType';
 import { Kbd } from '@/shared/ui/kbd';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { posthog } from '@/shared/lib/posthog';
 import dayjs from 'dayjs';
 import { DialogFooter } from '@/shared/ui/dialog';
@@ -55,23 +55,22 @@ export function AddEventForm({ date }: { date: Date }) {
       type="add"
       trigger={
         <DialogFooter>
-          <Tooltip
-            content={
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className="text-secondary hover:text-primary w-full rounded-xl border-2 border-dashed py-3 text-center transition-colors hover:bg-black/5 dark:hover:bg-white/5 [html.show-event-form_&]:hidden"
+                onClick={() => {
+                  resetForm();
+                }}
+              >
+                일정 추가
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>
               <span className="flex items-center gap-1">
                 단축키 <Kbd className="bg-white/20 text-white/90">Ctrl + Enter</Kbd>
               </span>
-            }
-            wrapperClassName="w-full"
-          >
-            <button
-              data-hoverable
-              className="text-secondary data-hovered:text-primary w-full rounded-xl border-2 border-dashed py-3 text-center transition-colors data-hovered:bg-black/5 dark:data-hovered:bg-white/5 [html.show-event-form_&]:hidden"
-              onClick={() => {
-                resetForm();
-              }}
-            >
-              일정 추가
-            </button>
+            </TooltipContent>
           </Tooltip>
         </DialogFooter>
       }

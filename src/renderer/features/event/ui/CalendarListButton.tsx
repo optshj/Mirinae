@@ -2,7 +2,7 @@ import { CalendarCheck2, Check } from 'lucide-react';
 import { useCalendarVisibility, useHoliday, useSubscribedCalendars } from '@/entities/event';
 import { cn } from '@/shared/lib/utils';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
-import { Tooltip } from '@/shared/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { posthog } from '@/shared/lib/posthog';
 
 export function CalendarListButton() {
@@ -23,12 +23,15 @@ export function CalendarListButton() {
 
   return (
     <DropdownMenu>
-      <Tooltip content="표시할 캘린더" side="bottom">
-        <DropdownMenuTrigger asChild>
-          <div className="data-[state=open]:text-main-color inline-flex cursor-pointer appearance-none border-0 bg-transparent p-0 transition-colors [&_svg]:pointer-events-none">
-            <CalendarCheck2 strokeWidth={1} />
-          </div>
-        </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <div className="data-[state=open]:text-main-color inline-flex cursor-pointer appearance-none border-0 bg-transparent p-0 transition-colors [&_svg]:pointer-events-none">
+              <CalendarCheck2 strokeWidth={1} />
+            </div>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">표시할 캘린더</TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="text-primary text-xs">표시할 캘린더</DropdownMenuLabel>

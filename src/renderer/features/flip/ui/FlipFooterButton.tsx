@@ -27,7 +27,6 @@ function LayoutOption({ icon: Icon, label, selected, onClick }: { icon: LucideIc
   return (
     <button
       type="button"
-      tabIndex={-1}
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
