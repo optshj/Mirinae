@@ -2,6 +2,8 @@ import { app, BrowserWindow } from 'electron';
 import { electronApp, optimizer } from '@electron-toolkit/utils';
 import AutoLaunch from 'auto-launch';
 import { join } from 'path';
+import { randomUUID } from 'crypto';
+import { store } from './store';
 import { initTray } from './tray';
 import { initAutoUpdater } from './autoUpdate';
 import { registerIPCHandlers } from './ipcHandler';
@@ -30,6 +32,9 @@ Sentry.init({
   // 메인 프로세스 CPU·메모리·이벤트 루프 지연 자동 측정 (dev 데이터는 안 보냄)
   integrations: app.isPackaged ? [Sentry.nodeRuntimeMetricsIntegration({ collectionIntervalMs: REPORT_INTERVAL_MS })] : []
 });
+
+if (!store.get('install-id')) store.set('install-id', randomUUID());
+Sentry.setUser({ id: store.get('install-id') });
 
 function createWindow(): void {
   const savedBounds = loadWindowBounds();
@@ -63,6 +68,11 @@ function createWindow(): void {
     attachWallpaper(mainWindow);
     setWindowBounds(mainWindow, savedBounds);
     saveOnMoveOrResize(mainWindow);
+
+    const gpuCompositing = app.getGPUFeatureStatus().gpu_compositing;
+    if (!gpuCompositing.startsWith('enabled')) {
+      Sentry.captureMessage('GPU 합성 꺼짐: 창이 안 보일 수 있음', { level: 'warning', tags: { gpu_compositing: gpuCompositing } });
+    }
   });
 
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());
