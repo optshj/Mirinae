@@ -5,7 +5,7 @@
 // 결과: demo-videos/*.mp4 → Mirinae_Page/public/demo/에 복사해서 쓴다. ffmpeg(PATH)와 npx playwright-core install ffmpeg 필요.
 // 일정은 로그인된 계정의 실제 구글 캘린더를 그대로 쓴다: 녹화 전에 데모용 계정으로 로그인해 둘 것.
 // dev 앱(localhost 렌더러)으로 찍으므로 localStorage가 실사용 앱(mirinae://app)과 섞이지 않는다.
-// 앱 코드엔 녹화용 분기를 두지 않는다: 뷰포트 고정·클릭 차단 해제·가짜 커서는 아래 prepare()가 밖에서 처리한다.
+// 앱 코드엔 녹화용 분기를 두지 않는다: 뷰포트 고정·흰 배경·가짜 커서는 아래 prepare()가 밖에서 처리한다.
 // 실행 중인 미리내(배포판·npm run dev)는 먼저 종료할 것(단일 인스턴스).
 import { chromium } from 'playwright-core';
 import { execFileSync, spawn } from 'child_process';
@@ -72,18 +72,31 @@ const driver = (page) => {
       await page.mouse.up();
       await d.wait(wait);
     },
+    // 한글 IME가 켜진 것처럼 영문 자판을 key: 'Process'로 보낸다 (입력칸이 이 keydown만 한글로 조합한다)
     async type(text, wait = 600) {
-      await page.keyboard.type(toKeystrokes(text), { delay: 70 });
+      const cdp = await page.context().newCDPSession(page);
+      for (const ch of toKeystrokes(text)) {
+        if (/[a-zA-Z]/.test(ch)) {
+          const key = { key: 'Process', code: `Key${ch.toUpperCase()}`, windowsVirtualKeyCode: 229, modifiers: ch === ch.toUpperCase() ? 8 : 0 };
+          await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key });
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
+        } else {
+          await page.keyboard.type(ch);
+        }
+        await d.wait(70);
+      }
+      await cdp.detach();
       await d.wait(wait);
     },
     async press(key, wait = 600) {
       await page.keyboard.press(key);
       await d.wait(wait);
     },
-    dialog: (text) => page.getByRole('dialog').locator('div[data-hoverable]', { hasText: text }).first(),
+    // 날짜 모달 안 일정 한 줄 (완료 버튼이 첫 번째, 삭제 버튼이 마지막 button)
+    dialog: (text) => page.getByRole('dialog').locator('div.rounded-xl.p-3', { hasText: text }).first(),
     text: (text) => page.getByText(text, { exact: true }).first(),
     button: (name) => page.getByRole('button', { name, exact: true }).first(),
-    settingsTab: (label) => page.locator('[role="menu"] div[tabindex="-1"]', { hasText: label }).first()
+    settingsTab: (label) => page.getByRole('menu').getByText(label, { exact: true }).first()
   };
   return d;
 };
@@ -145,8 +158,10 @@ const CLIPS = {
   },
   캘린더요약보기: async (d) => {
     // 달력 아래 접기/펼치기 탭 (설정 메뉴의 화면 구성과 같은 동작)
-    await d.click('div[data-hoverable]:has-text("접기")', 1500);
-    await d.click('div[data-hoverable]:has-text("펼치기")', 1500);
+    // 글자는 display: contents 안에 있어 위치가 없으므로 탭 자체를 누른다
+    const tab = 'div.pointer-events-auto.rounded-full';
+    await d.click(`${tab}:has-text("접기")`, 1500);
+    await d.click(`${tab}:has-text("펼치기")`, 1500);
   },
   오늘로돌아가기: async (d) => {
     await d.click('svg.lucide-chevron-right', 700);
@@ -290,9 +305,6 @@ const prepare = async (page) => {
   await page.waitForTimeout(1500);
   await page.evaluate(() => {
     const root = document.documentElement;
-    // 다른 앱(터미널 등)에 포커스가 있으면 앱이 disable-click으로 클릭을 막으므로 녹화 중엔 바로 떼어낸다
-    new MutationObserver(() => root.classList.contains('disable-click') && root.classList.remove('disable-click')).observe(root, { attributeFilter: ['class'] });
-    root.classList.remove('disable-click');
     // 투명 창이라 녹화에선 빈 곳이 검게 찍히므로 흰 배경을 깔고, dev에서만 뜨는 TanStack Query 개발 도구 버튼은 숨긴다
     root.style.background = '#fff';
     document.querySelectorAll('.tsqd-parent-container').forEach((el) => (el.style.display = 'none'));
