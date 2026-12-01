@@ -2,6 +2,7 @@ import { screen, type BrowserWindow, type Rectangle } from 'electron';
 import { store } from './store';
 
 const shiftByVirtualOrigin = (bounds: Rectangle, sign: 1 | -1): Rectangle => {
+  if (process.platform !== 'win32') return bounds;
   const origins = screen.getAllDisplays().map((display) => screen.dipToScreenRect(null, display.bounds));
   const minX = Math.min(...origins.map((origin) => origin.x));
   const minY = Math.min(...origins.map((origin) => origin.y));

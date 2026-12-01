@@ -1,5 +1,5 @@
 import type { BrowserWindow, Rectangle } from 'electron';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // 주 모니터(0,0) 위에 보조 모니터가 있는 배치: 가상 화면 원점이 (0,-1080)이라 Progman 기준 좌표가 1080 어긋난다
 const PRIMARY = { x: 0, y: 0, width: 1920, height: 1080 };
@@ -27,7 +27,19 @@ function fakeWindow(bounds = { x: 0, y: 0, width: 0, height: 0 }) {
 }
 
 describe('windowBounds', () => {
-  beforeEach(() => vi.clearAllMocks());
+  const platform = process.platform;
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+  });
+  afterAll(() => Object.defineProperty(process, 'platform', { value: platform }));
+
+  it('mac은 바탕화면에 붙이지 않으므로 좌표를 옮기지 않는다', () => {
+    Object.defineProperty(process, 'platform', { value: 'darwin' });
+    const win = { setBounds: vi.fn() } as unknown as BrowserWindow & { setBounds: ReturnType<typeof vi.fn> };
+    setWindowBounds(win, { x: 100, y: 100, width: 800, height: 600 });
+    expect(win.setBounds).toHaveBeenCalledWith({ x: 100, y: 100, width: 800, height: 600 });
+  });
 
   it('화면 좌표를 Progman 기준 좌표로 옮겨서 놓는다', () => {
     const { win } = fakeWindow();

@@ -1,10 +1,13 @@
 import type { BrowserWindow } from 'electron';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // koffi로 불러오는 user32 함수들을 이름별 목으로 바꾼다
-const user32 = vi.hoisted(() => ({}) as Record<string, ReturnType<typeof vi.fn>>);
+const user32 = vi.hoisted(() => {
+  const names = ['FindWindowW', 'FindWindowExW', 'GetWindowLongPtrW', 'SetWindowLongPtrW', 'SetParent', 'SetWindowPos', 'SetForegroundWindow', 'SetFocus', 'SetLayeredWindowAttributes'];
+  return Object.fromEntries(names.map((name) => [name, vi.fn()]));
+});
 vi.mock('koffi', () => ({
-  default: { load: () => ({ func: (signature: string) => (user32[signature.match(/__stdcall (\w+)/)![1]] = vi.fn()) }) }
+  default: { load: () => ({ func: (signature: string) => user32[signature.match(/__stdcall (\w+)/)![1]] }) }
 }));
 vi.mock('@sentry/electron/main', () => ({ captureMessage: vi.fn(), setTag: vi.fn() }));
 
@@ -40,7 +43,10 @@ function desktop({ progman = PROGMAN, defViewParent = PROGMAN, setParentOk = tru
 }
 
 describe('attachWallpaper', () => {
+  const platform = process.platform;
+  afterAll(() => Object.defineProperty(process, 'platform', { value: platform }));
   beforeEach(() => {
+    Object.defineProperty(process, 'platform', { value: 'win32' });
     Object.values(user32).forEach((fn) => fn.mockReset());
     vi.mocked(Sentry.captureMessage).mockReset();
     vi.mocked(Sentry.setTag).mockReset();
@@ -82,6 +88,12 @@ describe('attachWallpaper', () => {
     expect(user32.SetWindowLongPtrW).toHaveBeenLastCalledWith(HWND, -16, (WS_POPUP | WS_VISIBLE) >> 0);
     expect(user32.SetLayeredWindowAttributes).not.toHaveBeenCalled();
     expect(Sentry.captureMessage).toHaveBeenCalledWith(expect.stringContaining('SetParent'), 'warning');
+  });
+
+  it('Windows가 아니면 user32를 부르지 않고 그냥 둔다 (mac에서 죽지 않음)', () => {
+    Object.defineProperty(process, 'platform', { value: 'darwin' });
+    attachWallpaper(fakeWindow().window);
+    Object.values(user32).forEach((fn) => expect(fn).not.toHaveBeenCalled());
   });
 
   it('마우스를 누를 때만 바탕화면을 활성화하고 키보드 포커스를 가져온다', () => {

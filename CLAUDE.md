@@ -17,5 +17,5 @@
 
 ## macOS 지원 현황 (목표 확정, 구현은 아직)
 
-- `wallpaper.ts`는 import 시점에 `user32.dll`을 로드하므로 mac에선 바로 실패한다. 플랫폼 분기와 mac용 부착 구현이 필요하다 (`koffi`는 mac도 지원하므로 Objective-C 런타임 호출로 같은 파일 구조를 유지할 수 있다).
+- `wallpaper.ts`는 Windows가 아니면 아무것도 하지 않는다(`user32.dll`은 부착할 때만 불러온다). mac에선 앱이 일반 창으로 뜬다. mac용 부착 구현을 `attachWallpaper`의 플랫폼 분기에 넣어야 한다 (`koffi`는 mac도 지원하므로 Objective-C 런타임 호출로 같은 파일 구조를 유지할 수 있다).
 - `electron-builder.json`에 mac 타겟이 없다.
