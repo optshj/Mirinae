@@ -6,12 +6,12 @@ import { EventSegment, getEventRange } from '../lib/eventLayout';
 interface EventListProps {
   seg: EventSegment;
   weekStart: string;
-  onDoubleClick: (date: Date) => void;
+  onClick: (date: Date) => void;
   onPointerDown?: (e: React.PointerEvent, seg: EventSegment) => void;
   dimmed?: boolean;
   interactive?: boolean;
 }
-export function EventList({ seg, weekStart, onDoubleClick, onPointerDown, dimmed = false, interactive = true }: EventListProps) {
+export function EventList({ seg, weekStart, onClick, onPointerDown, dimmed = false, interactive = true }: EventListProps) {
   const colStart = dayjs(seg.start).diff(weekStart, 'day');
   const span = dayjs(seg.end).diff(seg.start, 'day') + 1;
 
@@ -41,7 +41,7 @@ export function EventList({ seg, weekStart, onDoubleClick, onPointerDown, dimmed
         marginRight: seg.isEnd ? 6 : 0
       }}
       data-event={event.summary}
-      onDoubleClick={() => onDoubleClick(new Date(seg.start))}
+      onClick={() => onClick(new Date(seg.start))}
       onPointerDown={(e) => onPointerDown?.(e, seg)}
     >
       {seg.isStart && (

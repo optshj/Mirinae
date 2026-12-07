@@ -63,7 +63,7 @@ export function useEventDrag() {
 
   const startDrag = (e: React.PointerEvent, seg: EventSegment) => {
     if (e.button !== 0 || seg.event.readOnly) return;
-    // preventDefault 금지: 더블클릭(수정 모달)이 계속 동작해야 함
+    // preventDefault 금지: 클릭(수정 모달)이 계속 동작해야 함
 
     // 잡은 날짜 = 세그먼트 내에서 커서 아래에 있는 날
     const rect = e.currentTarget.getBoundingClientRect();

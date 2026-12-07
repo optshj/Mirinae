@@ -139,7 +139,7 @@ function WeekRow({ week, month, visible, overflowByDate, maxLanes, holidays, onP
               draggingEventId === null && 'hover:bg-main-color/20',
               isDropPreview && 'bg-main-color/10'
             )}
-            onDoubleClick={() => onPickDate(date)}
+            onClick={() => onPickDate(date)}
           >
             <div className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 p-1 font-semibold ${isCurrentMonth ? 'text-primary' : 'text-secondary'}`}>
               <div className="flex min-w-0 justify-end">
@@ -184,7 +184,7 @@ function WeekRow({ week, month, visible, overflowByDate, maxLanes, holidays, onP
             key={seg.event.id + seg.start}
             seg={seg}
             weekStart={weekStart}
-            onDoubleClick={onPickDate}
+            onClick={onPickDate}
             onPointerDown={onEventPointerDown}
             dimmed={seg.event.id === draggingEventId}
             interactive={draggingEventId === null}

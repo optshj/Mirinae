@@ -19,7 +19,7 @@ export function DragGhost({ seg, ghost, ghostRef, posRef }: DragGhostProps) {
         top: posRef.current.y - ghost.offsetY
       }}
     >
-      <EventList seg={seg} weekStart={seg.start} onDoubleClick={() => {}} interactive={false} />
+      <EventList seg={seg} weekStart={seg.start} onClick={() => {}} interactive={false} />
     </div>,
     document.body
   );
