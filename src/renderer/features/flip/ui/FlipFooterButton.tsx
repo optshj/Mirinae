@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { CalendarDays, LayoutPanelTop, type LucideIcon } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { setFlipFooter } from '../lib/flipFooter';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 export function FlipFooterButton() {
-  const [isFlip, setIsFlip] = useState(localStorage.getItem('flipFooter') === 'true');
+  const [isFlip, setIsFlip] = useState(localStorage.getItem(SETTING_KEYS.flipFooter) === 'true');
 
   const selectLayout = (flip: boolean) => {
     if (flip === isFlip) return;

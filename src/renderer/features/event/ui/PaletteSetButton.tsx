@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { COLORPALLETTE, DEFAULT_PALETTE_SET, PALETTE_SET_STORAGE_KEY, PALETTE_SETS, PaletteSetId } from '@/shared/const/color';
+import { COLORPALLETTE, DEFAULT_PALETTE_SET, PALETTE_SETS, PaletteSetId } from '@/shared/const/color';
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/shared/ui/dropdown-menu';
 import { posthog } from '@/shared/lib/posthog';
 import { cn } from '@/shared/lib/utils';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 function isPaletteSetId(value: string | null): value is PaletteSetId {
   return PALETTE_SETS.some((set) => set.id === value);
@@ -11,7 +12,7 @@ function isPaletteSetId(value: string | null): value is PaletteSetId {
 export function PaletteSetButton() {
   const [isOpen, setIsOpen] = useState(false);
   const [paletteSet, setPaletteSet] = useState<PaletteSetId>(() => {
-    const stored = localStorage.getItem(PALETTE_SET_STORAGE_KEY);
+    const stored = localStorage.getItem(SETTING_KEYS.paletteSet);
     return isPaletteSetId(stored) ? stored : DEFAULT_PALETTE_SET;
   });
 
@@ -21,7 +22,7 @@ export function PaletteSetButton() {
 
   const handleChange = (id: PaletteSetId) => {
     setPaletteSet(id);
-    localStorage.setItem(PALETTE_SET_STORAGE_KEY, id);
+    localStorage.setItem(SETTING_KEYS.paletteSet, id);
     posthog.capture('palette_set_change', { palette_set: id });
   };
 

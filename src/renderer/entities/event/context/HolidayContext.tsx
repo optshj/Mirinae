@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 interface HolidayContextValue {
   showHoliday: boolean;
@@ -10,14 +11,14 @@ const HolidayContext = createContext<HolidayContextValue | null>(null);
 export function HolidayProvider({ children }: { children: React.ReactNode }) {
   const [showHoliday, setShowHolidayState] = useState(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('holiday');
+      const saved = localStorage.getItem(SETTING_KEYS.holiday);
       return saved === null ? true : saved === 'true';
     }
     return true;
   });
 
   useEffect(() => {
-    localStorage.setItem('holiday', showHoliday.toString());
+    localStorage.setItem(SETTING_KEYS.holiday, showHoliday.toString());
   }, [showHoliday]);
 
   const setShowHoliday = (value: boolean) => {

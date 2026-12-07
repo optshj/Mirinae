@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { posthog } from '@/shared/lib/posthog';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 export function DarkModeButton() {
   const [darkMode, setDarkMode] = useState(() => {
-    const storedTheme = localStorage.getItem('theme');
+    const storedTheme = localStorage.getItem(SETTING_KEYS.theme);
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     return storedTheme === 'dark' || (!storedTheme && prefersDark);
   });
@@ -16,7 +17,7 @@ export function DarkModeButton() {
   const selectTheme = (isDark: boolean) => {
     if (isDark === darkMode) return;
     setDarkMode(isDark);
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    localStorage.setItem(SETTING_KEYS.theme, isDark ? 'dark' : 'light');
     posthog.capture('theme_change', { theme: isDark ? 'dark' : 'light' });
   };
 
