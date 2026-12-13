@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { Minimize2, Maximize2 } from 'lucide-react';
 import { posthog } from '@/shared/lib/posthog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 export function MiniViewButton() {
-  const [isMini, setIsMini] = useState(localStorage.getItem('miniView') === 'true');
+  const [isMini, setIsMini] = useState(localStorage.getItem(SETTING_KEYS.miniView) === 'true');
 
   const handleClick = () => {
     setIsMini((prev) => {
       const next = !prev;
       document.documentElement.classList.toggle('mini-view', next);
-      localStorage.setItem('miniView', next.toString());
+      localStorage.setItem(SETTING_KEYS.miniView, next.toString());
       posthog.capture('mini_view_button');
       return next;
     });

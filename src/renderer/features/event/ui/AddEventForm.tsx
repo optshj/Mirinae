@@ -40,8 +40,9 @@ export function AddEventForm({ date }: { date: Date }) {
       toast.warning('종료 시간이 시작 시간보다 빨라요');
       return false;
     }
-    addEvent({ ...form });
-    posthog.capture('add_event');
+    const { timeInput = 'none', ...body } = form;
+    addEvent(body);
+    posthog.capture('add_event', { time_input: form.allDay ? 'all_day' : timeInput });
     toast.success(`일정을 추가했어요`);
     resetForm();
     return true;

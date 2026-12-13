@@ -3,27 +3,28 @@ import App from './App';
 import './index.css';
 import 'sonner/dist/styles.css';
 import { posthog } from '@/shared/lib/posthog';
-import { DEFAULT_PALETTE_SET, PALETTE_SET_STORAGE_KEY } from '@/shared/const/color';
+import { DEFAULT_PALETTE_SET } from '@/shared/const/color';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
-if (localStorage.getItem('flipFooter') === 'true') {
+if (localStorage.getItem(SETTING_KEYS.flipFooter) === 'true') {
   document.documentElement.classList.add('flip-footer');
 }
 
-const storedTheme = localStorage.getItem('theme');
+const storedTheme = localStorage.getItem(SETTING_KEYS.theme);
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark = storedTheme === 'dark' || (!storedTheme && prefersDark);
 if (isDark) {
   document.documentElement.classList.add('dark');
 }
 
-const paletteSet = localStorage.getItem(PALETTE_SET_STORAGE_KEY) ?? DEFAULT_PALETTE_SET;
+const paletteSet = localStorage.getItem(SETTING_KEYS.paletteSet) ?? DEFAULT_PALETTE_SET;
 document.documentElement.classList.add(`palette-${paletteSet}`);
 
-if (localStorage.getItem('miniView') === 'true') {
+if (localStorage.getItem(SETTING_KEYS.miniView) === 'true') {
   document.documentElement.classList.add('mini-view');
 }
 
-const bgOpacity = localStorage.getItem('bgOpacity') ?? '1';
+const bgOpacity = localStorage.getItem(SETTING_KEYS.bgOpacity) ?? '1';
 document.documentElement.style.setProperty('--bg-opacity', bgOpacity);
 
 window.api.getAppVersion().then((appVersion) => {

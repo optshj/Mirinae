@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { COLOR_LABEL_MAX_LENGTH, COLOR_LABEL_STORAGE_KEY } from '@/shared/const/color';
+import { COLOR_LABEL_MAX_LENGTH } from '@/shared/const/color';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 type ColorLabels = Record<string, string>;
 
@@ -7,7 +8,7 @@ const listeners = new Set<() => void>();
 
 function read(): ColorLabels {
   try {
-    return JSON.parse(localStorage.getItem(COLOR_LABEL_STORAGE_KEY) ?? '{}');
+    return JSON.parse(localStorage.getItem(SETTING_KEYS.colorLabel) ?? '{}');
   } catch {
     return {};
   }
@@ -29,7 +30,7 @@ export function useColorLabels() {
     else delete next[colorId];
 
     labels = next;
-    localStorage.setItem(COLOR_LABEL_STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(SETTING_KEYS.colorLabel, JSON.stringify(next));
     listeners.forEach((listener) => listener());
   };
 

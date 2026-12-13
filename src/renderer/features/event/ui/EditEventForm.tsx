@@ -41,11 +41,9 @@ export function EditEventForm({ event, completeButton, deleteButton }: EditEvent
       toast.warning('종료 시간이 시작 시간보다 빨라요');
       return false;
     }
-    editEvent({
-      eventId: event.id,
-      ...form
-    });
-    posthog.capture('edit_event');
+    const { timeInput = 'none', ...body } = form;
+    editEvent({ eventId: event.id, ...body });
+    posthog.capture('edit_event', { time_input: form.allDay ? 'all_day' : timeInput });
     showUndoToast('success', '일정을 수정했어요', () => {
       editEvent({ eventId: event.id, ...prevForm });
       posthog.capture('edit_event_undo');
