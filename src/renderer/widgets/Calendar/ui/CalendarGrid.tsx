@@ -16,7 +16,7 @@ const LANE_GAP_PX = 4;
 type Holidays = ReturnType<typeof buildHolidays>;
 const NO_HOLIDAYS: Holidays = { dates: new Set(), names: {} };
 
-export function CalendarGrid({ days, month }: Pick<DateProps, 'days' | 'month'>) {
+export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' | 'month' | 'direction'>) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [open, setOpen] = useState(false);
   const [maxLanes, setMaxLanes] = useState(1);
@@ -73,25 +73,30 @@ export function CalendarGrid({ days, month }: Pick<DateProps, 'days' | 'month'>)
         </div>
       </div>
 
-      <div ref={weeksRef} className="grid min-h-0 flex-1 grid-rows-6">
-        {weekArray.map((week, weekIndex) => (
-          <WeekRow
-            key={weekIndex}
-            week={week}
-            month={month}
-            visible={monthSegments[weekIndex].visible}
-            overflowByDate={monthSegments[weekIndex].overflowByDate}
-            maxLanes={maxLanes}
-            holidays={holidays}
-            onPickDate={(date) => {
-              setSelectedDate(date);
-              setOpen(true);
-            }}
-            onEventPointerDown={startDrag}
-            draggingEventId={drag?.seg.event.id ?? null}
-            previewRange={previewRange}
-          />
-        ))}
+      <div ref={weeksRef} className="min-h-0 flex-1">
+        <div
+          key={weekRanges[0].start}
+          className={cn('animate-in fade-in grid h-full grid-rows-6 duration-200 ease-out motion-reduce:animate-none', direction === 1 ? 'slide-in-from-right-12' : 'slide-in-from-left-12')}
+        >
+          {weekArray.map((week, weekIndex) => (
+            <WeekRow
+              key={weekIndex}
+              week={week}
+              month={month}
+              visible={monthSegments[weekIndex].visible}
+              overflowByDate={monthSegments[weekIndex].overflowByDate}
+              maxLanes={maxLanes}
+              holidays={holidays}
+              onPickDate={(date) => {
+                setSelectedDate(date);
+                setOpen(true);
+              }}
+              onEventPointerDown={startDrag}
+              draggingEventId={drag?.seg.event.id ?? null}
+              previewRange={previewRange}
+            />
+          ))}
+        </div>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <ScheduleModal date={selectedDate} />

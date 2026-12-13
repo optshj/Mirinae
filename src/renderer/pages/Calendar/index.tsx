@@ -10,7 +10,7 @@ import { UpdateNotification } from '@/entities/update';
 import { Toaster } from '@/shared/ui/sonner';
 
 export function Calendar() {
-  const { days, month, displayMonth, year, handlePrevMonth, handleNextMonth, isCurrentMonth, handleToday } = useDate();
+  const { days, month, displayMonth, year, handlePrevMonth, handleNextMonth, isCurrentMonth, handleToday, direction } = useDate();
   const rootRef = useRef<HTMLDivElement>(null);
   useMiniViewClickArea(rootRef);
 
@@ -21,7 +21,7 @@ export function Calendar() {
     >
       <Header displayMonth={displayMonth} year={year} handleNextMonth={handleNextMonth} handlePrevMonth={handlePrevMonth} isCurrentMonth={isCurrentMonth} handleToday={handleToday} />
       <div className="flex min-h-0 flex-1 flex-col transition-all duration-300 ease-in-out [html.flip-calendar_&]:pointer-events-none [html.flip-calendar_&]:-mt-4 [html.flip-calendar_&]:scale-95 [html.flip-calendar_&]:opacity-0 [html.mini-view_&]:hidden">
-        <CalendarGrid days={days} month={month} />
+        <CalendarGrid days={days} month={month} direction={direction} />
         <Footer />
         <FooterToggleTab />
       </div>

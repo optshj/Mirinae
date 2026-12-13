@@ -21,6 +21,15 @@
 .animate-toast-countdown {
   animation: toast-countdown var(--toast-countdown-duration, 5000ms) linear forwards;
 }
+/* 시각 칸의 입력 캐럿 */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@utility animate-caret-blink {
+  animation: caret-blink 1.06s steps(1) infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-toast-countdown {
     animation: none;

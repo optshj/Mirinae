@@ -1,10 +1,10 @@
-import { COLOR_STORAGE_KEY } from '@/shared/const/color';
 import { ChevronDown } from 'lucide-react';
 import { useColorLabels } from '@/entities/event';
 import { Button } from '@/shared/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 
 import { ColorChips } from '@/features/event';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 interface PalletteDropdownProps {
   colorId: string;
@@ -15,7 +15,7 @@ export function PalletteDropdown({ colorId, setColorId }: PalletteDropdownProps)
 
   const handleColorChange = (newColor: string) => {
     setColorId(newColor);
-    localStorage.setItem(COLOR_STORAGE_KEY, newColor);
+    localStorage.setItem(SETTING_KEYS.footerColor, newColor);
   };
 
   return (

@@ -2,11 +2,11 @@ import dayjs from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 import { PalletteDropdown } from './PalletteDropdown';
 import { FooterEvent, useCalendarItems } from '@/entities/event';
-import { COLOR_STORAGE_KEY } from '@/shared/const/color';
+import { SETTING_KEYS } from '@/shared/const/settingKeys';
 
 export function Footer() {
   const { items } = useCalendarItems();
-  const [colorId, setColorId] = useState<string>(localStorage.getItem(COLOR_STORAGE_KEY) ?? '11');
+  const [colorId, setColorId] = useState<string>(localStorage.getItem(SETTING_KEYS.footerColor) ?? '11');
   const [tomorrow, setTomorrow] = useState(() => dayjs().add(1, 'day').startOf('day').toDate());
 
   useEffect(() => {
