@@ -1,0 +1,17 @@
+import { useCallback } from 'react';
+import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { Task } from '@/shared/types/TaskType';
+import { taskOptions } from '../api/queries';
+import { useTaskAccess } from './useTaskAccess';
+
+export function useTaskLists() {
+  const { granted } = useTaskAccess();
+  const { data: taskLists } = useQuery({ ...taskOptions.lists(), enabled: granted });
+  return taskLists ?? [];
+}
+
+export function useTasks() {
+  const taskLists = useTaskLists();
+  const mergeLists = useCallback((results: Array<UseQueryResult<Task[]>>) => results.flatMap((result) => result.data ?? []), []);
+  return useQueries({ queries: taskLists.map((taskList) => taskOptions.tasks(taskList.id)), combine: mergeLists });
+}

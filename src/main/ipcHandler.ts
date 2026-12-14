@@ -1,7 +1,7 @@
 import { ipcMain, app, shell, Notification, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import log from 'electron-log';
 import { mainWindow } from '.';
-import { restoreSession, logoutGoogleOAuth, loginGoogleOAuth, googleRequest } from './oauth';
+import { restoreSession, logoutGoogleOAuth, loginGoogleOAuth, googleRequest, getGrantedScopes } from './oauth';
 import { RENDERER_URL_PREFIX } from './bundleUpdate';
 import { store } from './store';
 
@@ -21,6 +21,7 @@ export const registerIPCHandlers = () => {
   ipcMain.handle('restore-session', restoreSession);
   ipcMain.handle('logout-google-oauth', logoutGoogleOAuth);
   ipcMain.handle('login-google-oauth', loginGoogleOAuth);
+  ipcMain.handle('get-granted-scopes', getGrantedScopes);
   ipcMain.handle('google-request', (event, url: string, init?: { method?: string; body?: string }) => {
     if (!isTrustedSender(event)) throw new Error('허용되지 않은 발신자입니다');
     return googleRequest(event, url, init);
