@@ -4,19 +4,26 @@ import { posthog } from '@/shared/lib/posthog';
 import { showUndoToast } from '@/shared/ui/sonner';
 
 import { useEditEvent, getEventRange, EventSegment } from '@/entities/event';
+import { getDueDate, toDue, useUpdateTask } from '@/entities/task';
 import { CalendarEvent } from '@/shared/types/EventType';
+import { Task } from '@/shared/types/TaskType';
 
 const DRAG_THRESHOLD = 5;
 
-interface DragState {
-  seg: EventSegment;
+type Ghost = { width: number; height: number; offsetX: number; offsetY: number };
+
+/** 일정(seg)과 할 일(task) 중 하나를 끈다. 할 일은 하루짜리라 놓은 날이 곧 새 마감이다. */
+type DragItem = { seg: EventSegment; task?: never } | { task: Task; seg?: never };
+
+type DragState = DragItem & {
   grabDate: string;
   targetDate: string | null;
-  ghost: { width: number; height: number; offsetX: number; offsetY: number };
-}
+  ghost: Ghost;
+};
 
 export function useEventDrag() {
   const { editEvent } = useEditEvent();
+  const { updateTask } = useUpdateTask();
   const [drag, setDrag] = useState<DragState | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
   const posRef = useRef({ x: 0, y: 0 });
@@ -24,6 +31,7 @@ export function useEventDrag() {
   // 드롭 시 일정이 차지하게 될 전체 날짜 범위 (긴 일정도 어디에 떨어질지 보이도록)
   const previewRange = useMemo(() => {
     if (!drag?.targetDate) return null;
+    if (drag.task) return { start: drag.targetDate, end: drag.targetDate };
     const delta = dayjs(drag.targetDate).diff(drag.grabDate, 'day');
     const [startDate, endDate] = getEventRange(drag.seg.event);
     return {
@@ -85,6 +93,27 @@ export function useEventDrag() {
       offsetY: e.clientY - rect.top
     };
 
+    track(e, { seg: ghostSeg }, grabDate, ghost, (dropDate) => commitMove(seg.event, grabDate, dropDate));
+  };
+
+  const startTaskDrag = (e: React.PointerEvent, task: Task) => {
+    if (e.button !== 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    // 칩 양옆 6px 여백까지 고스트에 포함해 칸 폭과 같게 보이도록
+    const ghost = { width: rect.width + 12, height: rect.height, offsetX: e.clientX - rect.left + 6, offsetY: e.clientY - rect.top };
+    track(e, { task }, getDueDate(task), ghost, (dropDate) => commitTaskMove(task, dropDate));
+  };
+
+  const commitTaskMove = (task: Task, dropDate: string) => {
+    updateTask({ task, patch: { due: toDue(dropDate) } });
+    showUndoToast('success', '할 일을 옮겼어요', () => {
+      updateTask({ task: { ...task, due: toDue(dropDate) }, patch: { due: task.due } });
+      posthog.capture('drag_move_task_undo');
+    });
+    posthog.capture('drag_move_task', { day_delta: dayjs(dropDate).diff(getDueDate(task), 'day') });
+  };
+
+  const track = (e: React.PointerEvent, item: DragItem, grabDate: string, ghost: Ghost, commit: (dropDate: string) => void) => {
     const startX = e.clientX;
     const startY = e.clientY;
     posRef.current = { x: startX, y: startY };
@@ -98,7 +127,7 @@ export function useEventDrag() {
       if (!active) {
         if (Math.hypot(me.clientX - startX, me.clientY - startY) < DRAG_THRESHOLD) return;
         active = true;
-        setDrag({ seg: ghostSeg, grabDate, targetDate: null, ghost });
+        setDrag({ ...item, grabDate, targetDate: null, ghost });
       }
       if (ghostRef.current) {
         ghostRef.current.style.left = `${me.clientX - ghost.offsetX}px`;
@@ -120,7 +149,7 @@ export function useEventDrag() {
     const onUp = (me: PointerEvent) => {
       if (active) {
         const dropDate = hitTest(me.clientX, me.clientY);
-        if (dropDate && dropDate !== grabDate) commitMove(seg.event, grabDate, dropDate);
+        if (dropDate && dropDate !== grabDate) commit(dropDate);
       }
       cleanup();
     };
@@ -136,5 +165,5 @@ export function useEventDrag() {
     window.addEventListener('blur', onCancel);
   };
 
-  return { drag, previewRange, ghostRef, posRef, startDrag };
+  return { drag, previewRange, ghostRef, posRef, startDrag, startTaskDrag };
 }

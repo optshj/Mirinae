@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 import { DateProps } from '@/shared/hooks/useDate';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
@@ -9,9 +10,10 @@ import { MiniViewButton } from '@/features/mini-view';
 import { RefreshButton } from '@/features/refresh';
 import { GuideButton } from '@/features/guide';
 import { CalendarListButton } from '@/features/event';
+import { DeleteTaskListDialog, TaskListMenuSection, UndatedTasksButton } from '@/features/task';
+import { GoogleTaskList } from '@/shared/types/TaskType';
 
 import { SettingsMegaMenu } from './SettingsMegaMenu';
-import { ModeSegment } from './ModeSegment';
 
 export function Header({
   displayMonth,
@@ -21,11 +23,13 @@ export function Header({
   isCurrentMonth,
   handleToday
 }: Pick<DateProps, 'displayMonth' | 'year' | 'handlePrevMonth' | 'handleNextMonth' | 'isCurrentMonth' | 'handleToday'>) {
+  // 목록 삭제 확인은 드롭다운이 닫힌 뒤에도 떠 있어야 해서 여기서 상태를 든다
+  const [deletingList, setDeletingList] = useState<GoogleTaskList | null>(null);
+
   return (
     <div className="bg-surface text-primary flex w-full flex-row items-center justify-between rounded-t-xl px-6 py-3 transition-[border-radius,padding] duration-300 ease-in-out [-webkit-app-region:drag] *:[-webkit-app-region:no-drag] [html.flip-calendar_&]:rounded-b-xl [html.mini-view_&]:rounded-b-none [html.mini-view_&]:px-5 [html.mini-view_&]:py-3">
       <div className="relative flex flex-row items-center p-2 [html.mini-view_&]:p-0">
-        <ModeSegment />
-        <div className="tasks-mode:hidden contents">
+        <div className="contents">
           <ChevronLeft strokeWidth={1} onClick={handlePrevMonth} className="cursor-pointer [html.mini-view_&]:size-6" />
           <div className="min-w-40 text-center text-xl font-semibold [html.mini-view_&]:min-w-28 [html.mini-view_&]:text-base">
             {year}년 {displayMonth.toString().padStart(2, '0')}월
@@ -48,10 +52,14 @@ export function Header({
 
       <div className="flex items-center gap-5 [&_svg]:size-6 [html.mini-view_&]:gap-3">
         <div className="flex items-center gap-2 [html.mini-view_&]:hidden">
-          <div className="tasks-mode:hidden flex">
-            <CalendarListButton />
+          <UndatedTasksButton />
+          <div className="flex">
+            <CalendarListButton>
+              <TaskListMenuSection onDelete={setDeletingList} />
+            </CalendarListButton>
           </div>
           <RefreshButton />
+          <DeleteTaskListDialog list={deletingList} onClose={() => setDeletingList(null)} />
         </div>
         <div className="flex items-center gap-2">
           <div className="flex [html.mini-view_&]:hidden">

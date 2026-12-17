@@ -1,3 +1,5 @@
 export { TaskRow, TaskCheck } from './ui/TaskRow';
-export { TaskAddRow } from './ui/TaskAddRow';
-export { TaskEditDialog } from './ui/TaskEditDialog';
+export { TaskDaySection } from './ui/TaskDaySection';
+export { UndatedTasksButton } from './ui/UndatedTasksButton';
+export { TaskListMenuSection } from './ui/TaskListMenuSection';
+export { DeleteTaskListDialog } from './ui/DeleteTaskListDialog';

@@ -32,9 +32,11 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
   const submitButtonText = type === 'add' ? '추가' : '수정';
 
   useEffect(() => {
-    if (showForm) document.documentElement.classList.add('show-event-form');
-    else document.documentElement.classList.remove('show-event-form');
-  }, [showForm, formId]);
+    if (!showForm) return;
+    document.documentElement.classList.add('show-event-form');
+    // 폼이 열린 채로 모달이 닫히거나(Esc) 탭을 바꾸면 언마운트되므로 여기서도 지워야 다음에 연 모달의 카드가 숨지 않는다
+    return () => document.documentElement.classList.remove('show-event-form');
+  }, [showForm]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

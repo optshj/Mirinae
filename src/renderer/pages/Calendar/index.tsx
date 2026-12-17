@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { useDate } from '@/shared/hooks/useDate';
 
 import { Header } from '@/widgets/Header';
-import { TasksView } from '@/widgets/Tasks';
 import { CalendarView } from '@/widgets/Calendar';
 import { useMiniViewClickArea } from '@/features/mini-view';
 import { UpdateNotification } from '@/entities/update';
@@ -24,9 +23,6 @@ export function Calendar() {
       <Header displayMonth={displayMonth} year={year} handleNextMonth={handleNextMonth} handlePrevMonth={handlePrevMonth} isCurrentMonth={isCurrentMonth} handleToday={handleToday} />
       <TabsContent value="calendar" forceMount className="flex min-h-0 flex-col data-[state=inactive]:hidden [html.mini-view_&]:flex">
         <CalendarView days={days} month={month} direction={direction} />
-      </TabsContent>
-      <TabsContent value="tasks" forceMount className="flex min-h-0 flex-col data-[state=inactive]:hidden [html.mini-view_&]:hidden">
-        <TasksView />
       </TabsContent>
       <UpdateNotification />
       <Toaster />

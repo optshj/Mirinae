@@ -5,7 +5,8 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { posthog } from '@/shared/lib/posthog';
 
-export function CalendarListButton() {
+/** children은 드롭다운 맨 아래에 붙는다(할 일 목록 묶음). */
+export function CalendarListButton({ children }: { children?: React.ReactNode }) {
   const { showHoliday, setShowHoliday } = useHoliday();
   const { setVisibleIds } = useCalendarVisibility();
   const calendars = useSubscribedCalendars();
@@ -45,6 +46,7 @@ export function CalendarListButton() {
             <span className="truncate">{cal.name}</span>
           </DropdownMenuCheckboxItem>
         ))}
+        {children}
       </DropdownMenuContent>
     </DropdownMenu>
   );

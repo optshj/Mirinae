@@ -29,5 +29,5 @@ export function useUpdateTask() {
     onSettled: (_data, _error, { task }) => queryClient.invalidateQueries({ queryKey: taskKeys.tasks(task.listId) })
   });
 
-  return { updateTask: updateTaskMutation.mutate };
+  return { updateTask: updateTaskMutation.mutate, updateTaskAsync: updateTaskMutation.mutateAsync };
 }

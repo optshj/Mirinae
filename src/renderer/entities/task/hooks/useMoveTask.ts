@@ -59,5 +59,5 @@ export function useMoveTask() {
     }
   });
 
-  return { moveTask: moveTaskMutation.mutate };
+  return { moveTask: moveTaskMutation.mutate, moveTaskAsync: moveTaskMutation.mutateAsync };
 }
