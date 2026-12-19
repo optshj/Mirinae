@@ -13,7 +13,11 @@ export const PALETTE_SETS = [
   { id: 'sakura', label: '사쿠라' },
   { id: 'deepsea', label: '바다' },
   { id: 'lemonade', label: '레모네이드' },
-  { id: 'cyberpunk', label: '네온사인' }
+  { id: 'cyberpunk', label: '네온사인' },
+  // 색약 전용: 해당 색약에서도 11색이 서로 구분되도록 고른 세트
+  { id: 'cvd-redgreen', label: '적록색약' },
+  { id: 'cvd-blueyellow', label: '청황색약' },
+  { id: 'cvd-common', label: '색약 공통' }
 ] as const;
 
 export type PaletteSetId = (typeof PALETTE_SETS)[number]['id'];

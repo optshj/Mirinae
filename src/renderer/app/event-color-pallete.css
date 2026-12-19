@@ -142,6 +142,50 @@
     --event-color-11: #39ff14; /* Toxic Green */
   }
 
+  /* 색약 전용. 일반 시야와 해당 색약 시뮬레이션(Machado 2009)에서 11색끼리, 그리고 흰 바탕과 구분되게 고른 값 */
+  /* 청황색약(청색약) */
+  .palette-cvd-blueyellow {
+    --event-color-1: #8b7395;
+    --event-color-2: #11ad72;
+    --event-color-3: #ad59a8;
+    --event-color-4: #dfa1d9;
+    --event-color-5: #d4d884;
+    --event-color-6: #df9348;
+    --event-color-7: #66f1dc;
+    --event-color-8: #a5eba7;
+    --event-color-9: #6477d5;
+    --event-color-10: #83ab48;
+    --event-color-11: #d75474;
+  }
+  /* 적록색약(적색약·녹색약) */
+  .palette-cvd-redgreen {
+    --event-color-1: #bd83ac;
+    --event-color-2: #6dd4a7;
+    --event-color-3: #a35cae;
+    --event-color-4: #b0616b;
+    --event-color-5: #d5b550;
+    --event-color-6: #8c790e;
+    --event-color-7: #76c1fa;
+    --event-color-8: #d5d3ea;
+    --event-color-9: #6a96f7;
+    --event-color-10: #c1e998;
+    --event-color-11: #ab9861;
+  }
+  /* 적록·청황 모두 */
+  .palette-cvd-common {
+    --event-color-1: #ac8ad8;
+    --event-color-2: #0ed8bd;
+    --event-color-3: #754f8f;
+    --event-color-4: #9a4251;
+    --event-color-5: #dfd45d;
+    --event-color-6: #c0964c;
+    --event-color-7: #bfd4fe;
+    --event-color-8: #149794;
+    --event-color-9: #1a5bbd;
+    --event-color-10: #84a679;
+    --event-color-11: #4e6704;
+  }
+
   .event-color-1 {
     --event-color: var(--event-color-1);
   }
