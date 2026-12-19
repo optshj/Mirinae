@@ -5,9 +5,7 @@ import { Input } from '@/shared/ui/input';
 import { posthog } from '@/shared/lib/posthog';
 import { GoogleTaskList } from '@/shared/types/TaskType';
 import { TaskListChips } from './TaskListChips';
-
-// 마지막에 고른 목록. 일부러 저장하지 않는다(재시작하면 첫 목록부터).
-let lastUsedListId = '';
+import { useLastUsedTaskList } from '../hooks/useLastUsedTaskList';
 
 interface TaskQuickAddProps {
   date: string;
@@ -18,14 +16,8 @@ interface TaskQuickAddProps {
 /** 날짜 모달 할 일 탭 맨 위의 추가 칸. 마감은 모달 날짜로 정해지고, 목록 칩은 늘 펼쳐 둔다. */
 export function TaskQuickAdd({ date, lists, onAdded }: TaskQuickAddProps) {
   const [title, setTitle] = useState('');
-  const [pickedListId, setPickedListId] = useState(lastUsedListId);
+  const { listId, pickList } = useLastUsedTaskList(lists);
   const { addTask } = useAddTask();
-  const listId = lists.some((list) => list.id === pickedListId) ? pickedListId : (lists[0]?.id ?? '');
-
-  const pickList = (id: string) => {
-    lastUsedListId = id;
-    setPickedListId(id);
-  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

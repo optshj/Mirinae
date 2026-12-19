@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 
 import { Switch } from '@/shared/ui/switch';
 import { Kbd } from '@/shared/ui/kbd';
 import { Input } from '@/shared/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 import { RangePicker } from '@/shared/ui/range-picker';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs';
+import { cn } from '@/shared/lib/utils';
 
 import { ColorChips } from './ColorChips';
 import { LinearSlider } from './LinearSlider';
@@ -24,9 +27,16 @@ interface EventFormProps {
   onSubmit: (e?: React.FormEvent<HTMLFormElement>) => boolean;
   trigger: React.ReactNode;
   type: 'add' | 'edit';
+  /** 추가 폼에서만: 맨 위 [일정 | 할 일]로 만들 종류를 바꾼다. 할 일이면 시간·반복·색상 대신 taskFields(목록 칩)를 보여 준다 */
+  kind?: FormKind;
+  onKindChange?: (kind: FormKind) => void;
+  taskFields?: React.ReactNode;
 }
 
-export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFormProps) {
+export type FormKind = 'event' | 'task';
+
+export function EventForm({ form, updateForm, onSubmit, trigger, type, kind = 'event', onKindChange, taskFields }: EventFormProps) {
+  const isTask = kind === 'task';
   const [showForm, setShowForm] = useState(false);
   const formId = `${type}-event-form`;
   const submitButtonText = type === 'add' ? '추가' : '수정';
@@ -58,14 +68,14 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
         }
         return;
       }
-      if (e.ctrlKey && (e.key === 'd' || e.key === 'D') && showForm) {
+      if (e.ctrlKey && (e.key === 'd' || e.key === 'D') && showForm && !isTask) {
         e.preventDefault();
         updateForm('allDay', !form.allDay);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showForm, form, onSubmit, type, updateForm]);
+  }, [showForm, form, onSubmit, type, updateForm, isTask]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const isSuccess = onSubmit(e);
@@ -78,6 +88,19 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
     <>
       {showForm ? (
         <form onSubmit={handleSubmit} className={`mx-auto flex w-full max-w-sm flex-col gap-5 event-color-${form.colorId} dark:saturate-70`} id={formId}>
+          {onKindChange && (
+            <Tabs value={kind} onValueChange={(value) => onKindChange(value as FormKind)}>
+              <TabsList className="w-full">
+                <TabsTrigger value="event" className="flex-1">
+                  일정
+                </TabsTrigger>
+                <TabsTrigger value="task" className="flex-1">
+                  할 일
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+
           <Input
             id="summary"
             placeholder="제목을 입력하세요"
@@ -91,8 +114,12 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
 
           <div className="flex items-center">
             <span className="text-secondary w-10 shrink-0 text-sm font-medium">날짜</span>
-            <RangePicker start={form.startDate} end={form.endDate} onChange={(end) => updateForm('endDate', end)} />
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            {isTask ? (
+              <span className="text-primary text-sm">{dayjs(form.startDate).format('M월 D일 (dd)')}</span>
+            ) : (
+              <RangePicker start={form.startDate} end={form.endDate} onChange={(end) => updateForm('endDate', end)} />
+            )}
+            <div className={cn('ml-auto flex shrink-0 items-center gap-1.5', isTask && 'hidden')}>
               <span className="text-secondary text-sm font-medium">종일</span>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -107,12 +134,19 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
             </div>
           </div>
 
-          <div className={`transition-all ${form.allDay ? 'pointer-events-none opacity-50' : ''}`}>
+          {isTask && taskFields && (
+            <div className="flex items-start">
+              <span className="text-secondary w-10 shrink-0 pt-1 text-sm font-medium">목록</span>
+              {taskFields}
+            </div>
+          )}
+
+          <div className={cn('transition-all', form.allDay && 'pointer-events-none opacity-50', isTask && 'hidden')}>
             <LinearSlider updateForm={updateForm} defaultTime={[form.start, form.end]} startDate={form.startDate} endDate={form.endDate} />
           </div>
 
           {/** 반복 */}
-          <div className="flex items-start">
+          <div className={cn('flex items-start', isTask && 'hidden')}>
             <span className="text-secondary w-10 shrink-0 pt-1 text-sm font-medium">반복</span>
             <div className="flex flex-wrap items-center gap-1.5">
               {RECURRENCE_OPTIONS.map(({ label, value }) => (
@@ -133,7 +167,7 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
           </div>
 
           {/** 색상 */}
-          <div className="flex items-start">
+          <div className={cn('flex items-start', isTask && 'hidden')}>
             <span className="text-secondary w-10 shrink-0 pt-1 text-sm font-medium">색상</span>
             <ColorChips className="flex-1" isSelected={(key) => form.colorId === key} onSelect={(key) => updateForm('colorId', key)} naming={form.colorId} />
           </div>
@@ -149,7 +183,13 @@ export function EventForm({ form, updateForm, onSubmit, trigger, type }: EventFo
             </button>
             <Tooltip>
               <TooltipTrigger asChild>
-                <button type="submit" className={`rounded-lg bg-(--event-color) px-6 py-1.5 font-semibold text-white transition-transform hover:scale-105 dark:saturate-70`}>
+                <button
+                  type="submit"
+                  className={cn(
+                    'rounded-lg px-6 py-1.5 font-semibold text-white transition-transform hover:scale-105',
+                    isTask ? 'bg-zinc-700 dark:bg-zinc-300 dark:text-zinc-800' : 'bg-(--event-color) dark:saturate-70'
+                  )}
+                >
                   {submitButtonText}
                 </button>
               </TooltipTrigger>

@@ -1,13 +1,14 @@
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { getDueDate, toDue, useAddTask, useDeleteTask, useHiddenTaskLists, useMoveTask, useTaskLists, useUpdateTask } from '@/entities/task';
-import { Input } from '@/shared/ui/input';
+import { getDueDate, toDue, useHiddenTaskLists, useMoveTask, useTaskLists, useUpdateTask } from '@/entities/task';
 import { DatePicker } from '@/shared/ui/date-picker';
 import { posthog } from '@/shared/lib/posthog';
 import { showUndoToast } from '@/shared/ui/sonner';
 import { Task } from '@/shared/types/TaskType';
 import { TaskListChips } from './TaskListChips';
+import { useRemoveTask } from './TaskRow';
 
 interface TaskEditFormProps {
   task: Task;
@@ -16,7 +17,10 @@ interface TaskEditFormProps {
   onDone: () => void;
 }
 
-/** 날짜 모달 안에서 목록 자리를 대신하는 할 일 편집 폼. 일정 편집(EventForm)과 같은 줄 구조다. */
+/**
+ * 할 일 줄을 누르면 그 자리에서 펼쳐지는 편집 카드. 바깥을 누르거나 Enter·Ctrl+Enter면 저장, Esc면 취소.
+ * 바뀐 게 없으면 저장하지 않고 닫기만 한다.
+ */
 export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
   const [title, setTitle] = useState(task.title);
   const [notes, setNotes] = useState(task.notes ?? '');
@@ -26,14 +30,19 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
   const { hiddenListIds } = useHiddenTaskLists();
   const { updateTask, updateTaskAsync } = useUpdateTask();
   const { moveTask, moveTaskAsync } = useMoveTask();
-  const { deleteTaskAsync } = useDeleteTask();
-  const { addTask } = useAddTask();
+  const removeTask = useRemoveTask();
 
   // 숨긴 목록은 칩에서 빼되, 지금 할 일이 속한 목록만은 "숨김" 표시로 남긴다
   const chipLists = lists.filter((list) => !hiddenListIds.has(list.id) || list.id === task.listId);
   const leavesThisDay = dueDate !== modalDate;
+  const cardRef = useRef<HTMLFormElement>(null);
+  const changed = title.trim() !== task.title || notes !== (task.notes ?? '') || dueDate !== (getDueDate(task) || modalDate) || listId !== task.listId;
 
   const save = () => {
+    if (!changed) {
+      onDone();
+      return;
+    }
     if (!title.trim()) {
       toast.warning('제목을 입력해주세요');
       return;
@@ -64,83 +73,66 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
   };
 
   const remove = () => {
-    const deleted = deleteTaskAsync(task);
-    deleted.catch(() => {});
-    posthog.capture('delete_task');
-    showUndoToast('error', '할 일을 삭제했어요', () => {
-      const { title: originalTitle, notes: originalNotes, due, status } = task;
-      deleted.then(() => addTask({ listId: task.listId, input: { title: originalTitle, notes: originalNotes, due, status } })).catch(() => {});
-    });
+    removeTask(task);
     onDone();
   };
 
-  // 일정 폼과 같은 단축키: Ctrl+Enter 저장
+  // 일정 폼과 같은 단축키 Ctrl+Enter, 그리고 카드 바깥을 누르면 저장
   useEffect(() => {
     const saveOnShortcut = (e: KeyboardEvent) => {
       if (!e.ctrlKey || e.key !== 'Enter') return;
       e.preventDefault();
       save();
     };
+    const saveOnOutsidePointer = (e: PointerEvent) => {
+      if (cardRef.current && !cardRef.current.contains(e.target as Node)) save();
+    };
     window.addEventListener('keydown', saveOnShortcut);
-    return () => window.removeEventListener('keydown', saveOnShortcut);
+    document.addEventListener('pointerdown', saveOnOutsidePointer);
+    return () => {
+      window.removeEventListener('keydown', saveOnShortcut);
+      document.removeEventListener('pointerdown', saveOnOutsidePointer);
+    };
   });
 
   return (
     <form
+      ref={cardRef}
       onSubmit={(e) => {
         e.preventDefault();
         save();
       }}
-      className="mx-auto flex w-full max-w-sm flex-col gap-5 [--event-color:var(--color-zinc-600)] dark:[--event-color:var(--color-zinc-300)]"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        // 모달까지 닫지 않고 편집만 취소
+        e.stopPropagation();
+        onDone();
+      }}
+      className="bg-surface ring-main-color relative z-10 flex flex-col gap-1.5 rounded-xl py-2.5 pr-2 pl-3.5 ring-[1.5px] [--event-color:var(--color-zinc-600)] ring-inset dark:[--event-color:var(--color-zinc-300)]"
     >
-      <Input
-        placeholder="제목을 입력하세요"
+      <input
+        placeholder="제목"
         aria-label="제목"
-        className="text-primary w-full border-b py-2 text-base font-medium"
+        className="text-primary placeholder:text-secondary w-full bg-transparent text-[15px] font-medium outline-none"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         autoComplete="off"
         autoFocus
       />
-
-      <div className="flex items-center">
-        <span className="text-secondary w-10 shrink-0 text-sm font-medium">날짜</span>
-        <DatePicker value={dueDate} onChange={setDueDate} />
-        {leavesThisDay && <span className="text-secondary ml-3 text-xs">저장하면 이날 목록에서 빠져요</span>}
-      </div>
-
-      {chipLists.length > 1 && (
-        <div className="flex items-start">
-          <span className="text-secondary w-10 shrink-0 pt-1 text-sm font-medium">목록</span>
-          <TaskListChips className="flex-1" lists={chipLists} value={listId} onChange={setListId} hiddenListId={hiddenListIds.has(task.listId) ? task.listId : undefined} />
-        </div>
-      )}
-
-      <div className="flex items-start">
-        <span className="text-secondary w-10 shrink-0 pt-2 text-sm font-medium">메모</span>
-        <textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="메모"
-          aria-label="메모"
-          rows={3}
-          className="text-primary placeholder:text-secondary border-primary min-w-0 flex-1 resize-none rounded-lg border bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-400"
-        />
-      </div>
-
+      <textarea
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        placeholder="메모"
+        aria-label="메모"
+        rows={notes ? 2 : 1}
+        className="text-secondary placeholder:text-secondary/60 w-full resize-none bg-transparent text-xs outline-none"
+      />
+      {chipLists.length > 1 && <TaskListChips lists={chipLists} value={listId} onChange={setListId} hiddenListId={hiddenListIds.has(task.listId) ? task.listId : undefined} />}
       <div className="flex items-center gap-2">
-        <button type="button" onClick={remove} className="mr-auto rounded-lg px-3 py-1.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/10">
-          삭제
-        </button>
-        <button
-          type="button"
-          onClick={onDone}
-          className="rounded-lg border border-zinc-200 px-6 py-1.5 font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-        >
-          취소
-        </button>
-        <button type="submit" className="rounded-lg bg-zinc-800 px-6 py-1.5 font-semibold text-white transition-transform hover:scale-105 dark:bg-zinc-200 dark:text-zinc-900">
-          저장
+        <DatePicker value={dueDate} onChange={setDueDate} />
+        {leavesThisDay && <span className="text-secondary text-xs">이날 목록에서 빠져요</span>}
+        <button type="button" aria-label="할 일 삭제하기" onClick={remove} className="ml-auto flex size-8 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10">
+          <Trash2 strokeWidth={1.5} className="size-4" />
         </button>
       </div>
     </form>

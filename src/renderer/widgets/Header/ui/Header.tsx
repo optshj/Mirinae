@@ -10,7 +10,7 @@ import { MiniViewButton } from '@/features/mini-view';
 import { RefreshButton } from '@/features/refresh';
 import { GuideButton } from '@/features/guide';
 import { CalendarListButton } from '@/features/event';
-import { DeleteTaskListDialog, TaskListMenuSection, UndatedTasksButton } from '@/features/task';
+import { DeleteTaskListDialog, TasksMenuButton } from '@/features/task';
 import { GoogleTaskList } from '@/shared/types/TaskType';
 
 import { SettingsMegaMenu } from './SettingsMegaMenu';
@@ -52,11 +52,11 @@ export function Header({
 
       <div className="flex items-center gap-5 [&_svg]:size-6 [html.mini-view_&]:gap-3">
         <div className="flex items-center gap-2 [html.mini-view_&]:hidden">
-          <UndatedTasksButton />
           <div className="flex">
-            <CalendarListButton>
-              <TaskListMenuSection onDelete={setDeletingList} />
-            </CalendarListButton>
+            <CalendarListButton />
+          </div>
+          <div className="flex">
+            <TasksMenuButton onDeleteList={setDeletingList} />
           </div>
           <RefreshButton />
           <DeleteTaskListDialog list={deletingList} onClose={() => setDeletingList(null)} />
