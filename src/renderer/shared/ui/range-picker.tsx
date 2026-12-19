@@ -86,10 +86,12 @@ interface MonthGridProps {
   month: Dayjs;
   start: string;
   rangeEnd: string;
+  /** 이 날 이전은 고를 수 없다. 기본은 start, 빈 문자열이면 제한 없음 */
+  minDate?: string;
   onDayClick: (day: string) => void;
-  onDayHover: (day: string) => void;
+  onDayHover?: (day: string) => void;
 }
-function MonthGrid({ month, start, rangeEnd, onDayClick, onDayHover }: MonthGridProps) {
+export function MonthGrid({ month, start, rangeEnd, minDate, onDayClick, onDayHover }: MonthGridProps) {
   const gridStart = month.subtract(month.day(), 'day');
   const days = Array.from({ length: 42 }, (_, i) => gridStart.add(i, 'day'));
 
@@ -111,7 +113,7 @@ function MonthGrid({ month, start, rangeEnd, onDayClick, onDayHover }: MonthGrid
           const isEnd = ds === rangeEnd;
           const isEdge = isStart || isEnd;
           const inRange = ds > start && ds < rangeEnd;
-          const disabled = ds < start;
+          const disabled = ds < (minDate ?? start);
 
           return (
             <div
@@ -123,7 +125,7 @@ function MonthGrid({ month, start, rangeEnd, onDayClick, onDayHover }: MonthGrid
                 data-day={ds}
                 disabled={disabled}
                 onClick={() => onDayClick(ds)}
-                onMouseEnter={() => onDayHover(ds)}
+                onMouseEnter={() => onDayHover?.(ds)}
                 className={`flex h-6 w-6 items-center justify-center rounded-full text-[12px]/3 tabular-nums transition-colors ${
                   isEdge
                     ? 'bg-(--event-color) font-medium text-white dark:saturate-70'

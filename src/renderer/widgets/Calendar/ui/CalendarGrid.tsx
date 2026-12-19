@@ -4,6 +4,8 @@ import { useState, useMemo, useLayoutEffect, useRef } from 'react';
 import { ScheduleModal } from './ScheduleModal';
 import { EventList, useCalendarItems, buildMonthSegments, buildHolidays, useHolidayEvents, useHoliday, EventSegment } from '@/entities/event';
 import { useEventDrag, DragGhost } from '@/features/event-drag';
+import { TaskChip, TaskChipPlacement, groupTasksByDueDate, placeTaskChipsInWeek, useVisibleTasks } from '@/entities/task';
+import { Task } from '@/shared/types/TaskType';
 
 import { Dialog } from '@/shared/ui/dialog';
 import { DateProps } from '@/shared/hooks/useDate';
@@ -23,7 +25,8 @@ export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' 
   const weeksRef = useRef<HTMLDivElement>(null);
 
   const { items } = useCalendarItems();
-  const { drag, previewRange, ghostRef, posRef, startDrag } = useEventDrag();
+  const tasks = useVisibleTasks();
+  const { drag, previewRange, ghostRef, posRef, startDrag, startTaskDrag } = useEventDrag();
   const { data: holidayData } = useHolidayEvents();
   const { showHoliday } = useHoliday();
 
@@ -57,6 +60,22 @@ export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' 
   // 바뀌는 경우에도 영향 없는 주까지 매번 재계산되던 걸 줄인다.
   const monthSegments = useMemo(() => buildMonthSegments(laneItems, weekRanges, maxLanes), [laneItems, weekRanges, maxLanes]);
 
+  // 할 일은 그날 일정 아래 줄에 놓고, 넘치는 만큼은 일정의 "+n"에 합친다
+  const monthTaskChips = useMemo(() => {
+    const tasksByDate = groupTasksByDueDate(tasks);
+    return weekRanges.map((week, weekIndex) => {
+      const { visible, overflowByDate } = monthSegments[weekIndex];
+      const placed = placeTaskChipsInWeek(tasksByDate, week, visible, overflowByDate, maxLanes);
+      const mergedOverflow = { ...overflowByDate };
+      Object.entries(placed.overflowByDate).forEach(([date, count]) => {
+        mergedOverflow[date] = (mergedOverflow[date] ?? 0) + count;
+      });
+      return { chips: placed.chips, overflowByDate: mergedOverflow };
+    });
+  }, [tasks, weekRanges, monthSegments, maxLanes]);
+
+  const draggingEventId = drag?.seg?.event.id ?? drag?.task?.id ?? null;
+
   return (
     <div className="bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-xl [html:not(.flip-footer)_&]:rounded-b-none">
       <div className="bg-background-primary grid grid-cols-7 py-2 text-center">
@@ -84,7 +103,8 @@ export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' 
               week={week}
               month={month}
               visible={monthSegments[weekIndex].visible}
-              overflowByDate={monthSegments[weekIndex].overflowByDate}
+              taskChips={monthTaskChips[weekIndex].chips}
+              overflowByDate={monthTaskChips[weekIndex].overflowByDate}
               maxLanes={maxLanes}
               holidays={holidays}
               onPickDate={(date) => {
@@ -92,7 +112,8 @@ export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' 
                 setOpen(true);
               }}
               onEventPointerDown={startDrag}
-              draggingEventId={drag?.seg.event.id ?? null}
+              onTaskPointerDown={startTaskDrag}
+              draggingEventId={draggingEventId}
               previewRange={previewRange}
             />
           ))}
@@ -102,7 +123,7 @@ export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' 
           <ScheduleModal date={selectedDate} />
         </Dialog>
 
-        {drag && <DragGhost seg={drag.seg} ghost={drag.ghost} ghostRef={ghostRef} posRef={posRef} />}
+        {drag && <DragGhost seg={drag.seg} task={drag.task} grabDate={drag.grabDate} ghost={drag.ghost} ghostRef={ghostRef} posRef={posRef} />}
       </div>
     </div>
   );
@@ -112,15 +133,17 @@ interface WeekRowProps {
   week: Date[];
   month: number;
   visible: EventSegment[];
+  taskChips: TaskChipPlacement[];
   overflowByDate: Record<string, number>;
   maxLanes: number;
   holidays: Holidays;
   onPickDate: (date: Date) => void;
   onEventPointerDown: (e: React.PointerEvent, seg: EventSegment) => void;
+  onTaskPointerDown: (e: React.PointerEvent, task: Task) => void;
   draggingEventId: string | null;
   previewRange: { start: string; end: string } | null;
 }
-function WeekRow({ week, month, visible, overflowByDate, maxLanes, holidays, onPickDate, onEventPointerDown, draggingEventId, previewRange }: WeekRowProps) {
+function WeekRow({ week, month, visible, taskChips, overflowByDate, maxLanes, holidays, onPickDate, onEventPointerDown, onTaskPointerDown, draggingEventId, previewRange }: WeekRowProps) {
   const weekStart = dayjs(week[0]).format('YYYY-MM-DD');
 
   return (
@@ -192,6 +215,19 @@ function WeekRow({ week, month, visible, overflowByDate, maxLanes, holidays, onP
             onClick={onPickDate}
             onPointerDown={onEventPointerDown}
             dimmed={seg.event.id === draggingEventId}
+            interactive={draggingEventId === null}
+          />
+        ))}
+        {taskChips.map((chip) => (
+          <TaskChip
+            key={chip.task.id}
+            task={chip.task}
+            date={chip.date}
+            weekStart={weekStart}
+            lane={chip.lane}
+            onClick={onPickDate}
+            onPointerDown={onTaskPointerDown}
+            dimmed={chip.task.id === draggingEventId}
             interactive={draggingEventId === null}
           />
         ))}

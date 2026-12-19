@@ -3,6 +3,7 @@
 @import './event-color-pallete.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant tasks-mode (html:not(.mini-view) [data-slot=tabs]:has(> [data-slot=tabs-content][data-value=tasks][data-state=active]) &);
 
 @font-face {
   font-family: 'Pretendard';

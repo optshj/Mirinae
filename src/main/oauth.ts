@@ -1,4 +1,5 @@
 import { shell, app } from 'electron';
+import log from 'electron-log';
 import { readFileSync } from 'fs';
 import http from 'http';
 import crypto from 'crypto';
@@ -11,8 +12,9 @@ const CLIENT_ID = process.env.VITE_CLIENT_ID;
 const CLIENT_SECRET = process.env.VITE_CLIENT_SECRET;
 const LOOPBACK_HOST = '127.0.0.1';
 const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events.owned';
+const TASKS_SCOPE = 'https://www.googleapis.com/auth/tasks';
 
-const hasAllScopes = (granted = '') => SCOPES.split(' ').every((scope) => granted.split(' ').includes(scope));
+const hasAllScopes = (granted = '', required = SCOPES) => required.split(' ').every((scope) => granted.split(' ').includes(scope));
 
 const generatePKCE = () => {
   const codeVerifier = crypto.randomBytes(32).toString('hex');
@@ -133,6 +135,9 @@ const refreshAccessToken = async (refresh_token: string) => {
 
 // Access 토큰은 메모리에서 관리
 let accessToken: string | null = null;
+let grantedScope = '';
+/** 사용자가 실제로 허용한 범위. 선택 권한(할 일 등)을 쓸 수 있는지 렌더러가 여기서 확인한다 */
+export const getGrantedScopes = () => grantedScope.split(' ').filter(Boolean);
 let refreshing: Promise<boolean> | null = null;
 
 const refreshSession = async () => {
@@ -150,6 +155,7 @@ const refreshSession = async () => {
       await keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, tokenData.refresh_token);
     }
     accessToken = tokenData.access_token;
+    grantedScope = tokenData.scope ?? '';
     return true;
   } catch (error) {
     console.error('Token refresh failed:', error);
@@ -170,7 +176,7 @@ export const restoreSession = async () => {
 
 export const googleRequest = async (event: Electron.IpcMainInvokeEvent, url: string, { method, body }: { method?: string; body?: string } = {}) => {
   const { href } = new URL(url);
-  if (!href.startsWith('https://www.googleapis.com/calendar/v3/')) throw new Error(`허용되지 않은 요청 주소입니다: ${url}`);
+  if (!href.startsWith('https://www.googleapis.com/calendar/v3/') && !href.startsWith('https://tasks.googleapis.com/tasks/v1/')) throw new Error(`허용되지 않은 요청 주소입니다: ${url}`);
 
   const send = () => fetch(href, { method, body, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` } });
   let response = await send();
@@ -187,6 +193,7 @@ export const googleRequest = async (event: Electron.IpcMainInvokeEvent, url: str
 
 export const logoutGoogleOAuth = async () => {
   accessToken = null;
+  grantedScope = '';
   await keytar.deletePassword(SERVICE_NAME, ACCOUNT_NAME);
   return true;
 };
@@ -217,7 +224,10 @@ const startLogin = async () => {
     authUrl.searchParams.append('client_id', CLIENT_ID!);
     authUrl.searchParams.append('redirect_uri', redirectUri);
     authUrl.searchParams.append('response_type', 'code');
-    authUrl.searchParams.append('scope', SCOPES);
+    authUrl.searchParams.append('scope', `${SCOPES} ${TASKS_SCOPE}`);
+    authUrl.searchParams.append('include_granted_scopes', 'true');
+    // 이미 로그인한 사용자가 할 일 권한을 받을 때도 새 권한이 담긴 refresh 토큰을 확실히 받으려고 동의 화면을 띄운다
+    authUrl.searchParams.append('prompt', 'consent');
     authUrl.searchParams.append('code_challenge', codeChallenge);
     authUrl.searchParams.append('code_challenge_method', 'S256');
     authUrl.searchParams.append('access_type', 'offline');
@@ -226,9 +236,11 @@ const startLogin = async () => {
   });
 
   const tokens = await fetchAccessTokens(authCode, codeVerifier, redirectUri);
+  log.info('[OAuth] 받은 범위:', tokens.scope);
   if (!hasAllScopes(tokens.scope)) throw new Error('MISSING_SCOPE (token)'); // 콜백 scope 검사를 통과했는데 토큰이 다른 경우 대비
   if (tokens.refresh_token) {
     await keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, tokens.refresh_token);
   }
   accessToken = tokens.access_token;
+  grantedScope = tokens.scope ?? '';
 };
