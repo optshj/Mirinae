@@ -1,14 +1,17 @@
 'use client';
-import { Check, LoaderCircle, TriangleAlert, Undo2, X } from 'lucide-react';
+import { Check, TriangleAlert, Undo2, X } from 'lucide-react';
 import { toast, Toaster as Sonner } from 'sonner';
+import { LoaderIcon } from '@/shared/icon/LoaderIcon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip';
 
 const UNDO_TOAST_DURATION = 8000;
 
-export function showUndoToast(type: 'success' | 'error' | 'info', message: string, onUndo: () => void) {
+export function showUndoToast(type: 'default' | 'success' | 'error' | 'info' | 'warning', message: string, onUndo: () => void, description?: string) {
   const toastId = `undo-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  toast[type](message, {
+  const show = type === 'default' ? toast : toast[type];
+  show(message, {
     id: toastId,
+    description,
     duration: UNDO_TOAST_DURATION,
     action: <ToastUndoButton toastId={toastId} onClick={onUndo} />
   });
@@ -71,17 +74,18 @@ export const Toaster = () => {
         error: <X className="h-4 w-4" />,
         warning: <TriangleAlert className="h-4 w-4" />,
         info: <Check className="h-4 w-4" />,
-        loading: <LoaderCircle className="h-4 w-4 animate-spin" />
+        loading: <LoaderIcon className="h-4 w-4" />
       }}
       toastOptions={{
         classNames: {
           toast:
-            'group flex gap-2 rounded-full! w-fit! inset-x-0! mx-auto! px-4! py-3! items-center justify-center border border-primary! bg-primary! text-primary! shadow-[0_10px_40px_rgba(0,0,0,0.08)]',
-          title: '!text-[15px]  tracking-wider text-center',
-          description: '!text-[14px] !leading-relaxed text-secondary! mt-1 text-center',
-          actionButton: '!h-auto !rounded-full !bg-zinc-100 !px-3 !py-1.5 !text-xs !font-semibold !text-zinc-700 transition-all hover:!bg-zinc-200 active:scale-95',
+            'group flex gap-2! rounded-lg! w-fit! inset-x-0 mx-auto px-4! py-3! items-center justify-center border border-primary! bg-primary! text-primary! shadow-[0_10px_40px_rgba(0,0,0,0.08)]!',
+          title: 'text-[15px] tracking-wider text-center',
+          description: 'text-[14px] leading-none! text-secondary! text-left',
+          actionButton: 'h-auto! rounded-full! bg-zinc-100! px-3! py-1.5 text-xs! font-semibold! text-zinc-700! transition-all hover:bg-zinc-200! active:scale-95',
+          closeButton: 'left-auto! right-0! [transform:translate(35%,-35%)]! bg-primary! border-primary! text-secondary! hover:text-primary!',
           cancelButton: 'rounded-xl bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-600 transition-all hover:bg-zinc-200',
-          icon: '!size-4.5 !mx-0 !justify-center [&>svg]:!m-0',
+          icon: 'size-4.5! mx-0! group-has-[[data-description]]:self-start group-has-[[data-description]]:mt-[2px] items-center! justify-start! [&_svg]:m-0!',
           success: '[&_[data-icon]]:text-emerald-600',
           error: '[&_[data-icon]]:text-red-600',
           warning: '[&_[data-icon]]:text-amber-500',
