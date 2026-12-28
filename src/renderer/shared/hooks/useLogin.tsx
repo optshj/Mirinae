@@ -17,6 +17,7 @@ export function LoginProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
 
   const login = async () => {
+    posthog.capture('user_login_started');
     try {
       await window.api.loginGoogleOAuth();
     } catch (error) {
@@ -24,7 +25,10 @@ export function LoginProvider({ children }: { children: React.ReactNode }) {
       const reason = String(error).replace(/^.*Error invoking remote method '[^']+': (Error: )?/, '');
       posthog.capture('user_login_failed', { reason });
       // 권한 누락은 브라우저 결과 페이지(auth-result.html)에서도 안내한다
-      toast.error(reason.includes('MISSING_SCOPE') ? '캘린더 권한을 모두 체크해야 일정을 불러오고 추가할 수 있어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요', { id: 'login-error' });
+      toast.error('로그인에 실패했어요', {
+        id: 'login-error',
+        description: reason.includes('MISSING_SCOPE') ? '캘린더 권한을 모두 체크해 주세요' : '잠시 후 다시 시도해 주세요'
+      });
       return;
     }
     setIsAuthenticated(true);

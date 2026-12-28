@@ -30,7 +30,7 @@ export function DarkModeButton() {
           aria-pressed={!darkMode}
           onClick={() => selectTheme(false)}
           className={cn(
-            'flex flex-1 flex-col items-center gap-1.5 rounded-lg border-2 p-1.5 transition-colors',
+            'flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 p-1.5 transition-colors',
             !darkMode ? 'border-main-color bg-main-color/20' : 'border-primary hover:bg-main-color/10'
           )}
         >
@@ -45,7 +45,7 @@ export function DarkModeButton() {
           aria-pressed={darkMode}
           onClick={() => selectTheme(true)}
           className={cn(
-            'flex flex-1 flex-col items-center gap-1.5 rounded-lg border-2 p-1.5 transition-colors',
+            'flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 p-1.5 transition-colors',
             darkMode ? 'border-main-color bg-main-color/20' : 'border-primary hover:bg-main-color/10'
           )}
         >

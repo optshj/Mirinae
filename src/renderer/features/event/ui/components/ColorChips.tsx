@@ -30,7 +30,7 @@ export function ColorChips({ isSelected, onSelect, naming, className }: ColorChi
               type="button"
               onClick={() => onSelect(key)}
               className={cn(
-                'text-primary flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs transition-colors dark:saturate-70',
+                'text-primary flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs transition-colors dark:saturate-70',
                 `event-color-${key}`,
                 isSelected(key) ? 'border-transparent bg-(--event-color)/20' : 'border-(--event-color) hover:bg-(--event-color)/5'
               )}
@@ -50,7 +50,10 @@ export function ColorChips({ isSelected, onSelect, naming, className }: ColorChi
               type="button"
               aria-label={`${key}번 색상`}
               onClick={() => onSelect(key)}
-              className={cn('flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors', isSelected(key) ? 'border-zinc-400 dark:border-zinc-300' : 'border-transparent')}
+              className={cn(
+                'flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 transition-colors',
+                isSelected(key) ? 'border-zinc-400 dark:border-zinc-300' : 'border-transparent'
+              )}
             >
               <span className={cn('h-5 w-5 rounded-full dark:saturate-70', `event-color-${key} bg-(--event-color)`)} />
             </button>

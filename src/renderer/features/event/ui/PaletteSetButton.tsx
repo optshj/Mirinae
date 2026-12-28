@@ -29,7 +29,7 @@ export function PaletteSetButton() {
   return (
     <DropdownMenuSub open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuSubTrigger
-        className="p-0"
+        className="-mx-1.5 -my-1 cursor-pointer hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10 dark:hover:bg-white/15 dark:focus:bg-white/15 dark:data-[state=open]:bg-white/15"
         onClick={(event) => {
           event.preventDefault();
           setIsOpen((prev) => !prev);
