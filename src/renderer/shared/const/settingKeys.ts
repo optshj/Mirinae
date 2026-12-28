@@ -6,6 +6,8 @@ export const SETTING_KEYS = {
   bgOpacity: 'bgOpacity',
   paletteSet: 'event-palette-set',
   holiday: 'holiday',
+  /** 할 일을 화면에 보일지 여부 (헤더 "표시할 캘린더" 메뉴에서 켜고 끈다) */
+  showTasks: 'show-tasks',
   visibleCalendars: 'visible-calendars',
   colorFilter: 'color-filter',
   colorLabel: 'color-label',

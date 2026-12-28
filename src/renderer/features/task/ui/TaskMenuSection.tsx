@@ -1,30 +1,79 @@
 import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
-import { useCreateTaskList, useHiddenTaskLists, useRenameTaskList, useTaskAccess, useTaskLists } from '@/entities/task';
+import { useCreateTaskList, useHiddenTaskLists, useRenameTaskList, useShowTasks, useTaskAccess, useTaskLists } from '@/entities/task';
+import { useLogin } from '@/shared/hooks/useLogin';
 import { cn } from '@/shared/lib/utils';
 import { posthog } from '@/shared/lib/posthog';
-import { DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/shared/ui/dropdown-menu';
+import { DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@/shared/ui/dropdown-menu';
 import { GoogleTaskList } from '@/shared/types/TaskType';
 
 /**
- * 헤더 캘린더 드롭다운 안의 "할 일 목록" 묶음. 목록 줄이 하위 메뉴 트리거이고, 하위 메뉴에서 표시·이름 바꾸기·삭제를 한다.
- * 삭제 확인 Dialog는 드롭다운이 닫혀도 남아야 하므로 바깥(onDelete를 받는 쪽)에서 띄운다.
+ * 캘린더 드롭다운 맨 아래의 "할 일". 체크로 할 일 전체를 켜고 끄고, 권한이 없으면 그 줄에서 바로 연동한다.
+ * 목록 삭제 확인 Dialog는 드롭다운이 닫혀도 남아야 하므로 바깥(onDeleteList를 받는 쪽)에서 띄운다.
  */
-export function TaskListMenuSection({ onDelete }: { onDelete: (list: GoogleTaskList) => void }) {
-  const { granted } = useTaskAccess();
+export function TaskMenuSection({ onDeleteList }: { onDeleteList: (list: GoogleTaskList) => void }) {
+  const { isAuthenticated } = useLogin();
+  const { granted, connect } = useTaskAccess();
+  const { showTasks, setShowTasks } = useShowTasks();
   const lists = useTaskLists();
+
+  if (!isAuthenticated) return null;
+
+  if (!granted) {
+    return (
+      <>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => {
+            setShowTasks(true);
+            connect();
+          }}
+        >
+          <NeutralCheckbox checked={false} />
+          <span className="flex-1">할 일</span>
+          <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-xs font-semibold text-white! dark:bg-zinc-100 dark:text-zinc-900!">연동하기</span>
+        </DropdownMenuItem>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuCheckboxItem
+        className="pr-1.5 [&>[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden"
+        checked={showTasks}
+        onCheckedChange={(checked) => {
+          setShowTasks(checked);
+          posthog.capture('calendar_visibility_changed', { calendar: 'tasks', visible: checked });
+        }}
+        onSelect={(e) => e.preventDefault()}
+      >
+        <NeutralCheckbox checked={showTasks} />
+        <span className="truncate">할 일</span>
+      </DropdownMenuCheckboxItem>
+      {showTasks && lists.length > 0 && (
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="text-secondary pl-7">할 일 목록</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent className="w-52">
+            <TaskListItems lists={lists} onDelete={onDeleteList} />
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+      )}
+    </>
+  );
+}
+
+/** 목록 줄이 하위 메뉴 트리거이고, 하위 메뉴에서 표시·이름 바꾸기·삭제를 한다. */
+function TaskListItems({ lists, onDelete }: { lists: GoogleTaskList[]; onDelete: (list: GoogleTaskList) => void }) {
   const { hiddenListIds, setListHidden } = useHiddenTaskLists();
   const { renameList } = useRenameTaskList();
   const { createListAsync } = useCreateTaskList();
   const [renamingId, setRenamingId] = useState('');
   const [creating, setCreating] = useState(false);
 
-  if (!granted || lists.length === 0) return null;
-
   return (
     <>
-      <DropdownMenuSeparator />
-      <DropdownMenuLabel className="text-primary text-xs">할 일 목록</DropdownMenuLabel>
       {lists.map((list, index) =>
         renamingId === list.id ? (
           <ListNameInput

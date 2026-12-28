@@ -1,4 +1,4 @@
-import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLogin } from '@/shared/hooks/useLogin';
 import { posthog } from '@/shared/lib/posthog';
 
@@ -9,7 +9,7 @@ export function useTaskAccess() {
   const { isAuthenticated } = useLogin();
   const queryClient = useQueryClient();
 
-  const { data: scopes = [] } = useQuery({
+  const { data: scopes } = useQuery({
     queryKey: GRANTED_SCOPES_KEY,
     queryFn: () => window.api.getGrantedScopes(),
     enabled: isAuthenticated,
@@ -17,7 +17,6 @@ export function useTaskAccess() {
   });
 
   const connect = useMutation({
-    mutationKey: ['connectGoogleTasks'],
     mutationFn: async () => {
       await window.api.loginGoogleOAuth();
       return window.api.getGrantedScopes();
@@ -28,6 +27,7 @@ export function useTaskAccess() {
     },
     onError: () => posthog.capture('tasks_connect_failed')
   });
-  const connecting = useIsMutating({ mutationKey: ['connectGoogleTasks'] }) > 0;
-  return { granted: isAuthenticated && scopes.includes(TASKS_SCOPE), connect: connect.mutate, connecting };
+  // checked: 권한을 아직 확인하는 중인지 구분한다. 시작할 때 "연동하기"가 잠깐 비치지 않게 하는 용도
+  const checked = scopes !== undefined;
+  return { granted: isAuthenticated && checked && scopes.includes(TASKS_SCOPE), checked, connect: connect.mutate };
 }

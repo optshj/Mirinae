@@ -12,13 +12,13 @@ import { useRemoveTask } from './TaskRow';
 
 interface TaskEditFormProps {
   task: Task;
-  /** 날짜 모달의 날짜. 다른 날로 옮기면 이날 목록에서 빠진다고 미리 알린다 */
+  /** 날짜 모달의 날짜 */
   modalDate: string;
   onDone: () => void;
 }
 
 /**
- * 할 일 줄을 누르면 그 자리에서 펼쳐지는 편집 카드. 바깥을 누르거나 Enter·Ctrl+Enter면 저장, Esc면 취소.
+ * 할 일 줄을 누르면 그 자리에서 펼쳐지는 편집 카드. 수정 버튼·바깥 클릭·Enter·Ctrl+Enter면 저장, Esc면 취소.
  * 바뀐 게 없으면 저장하지 않고 닫기만 한다.
  */
 export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
@@ -85,7 +85,10 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
       save();
     };
     const saveOnOutsidePointer = (e: PointerEvent) => {
-      if (cardRef.current && !cardRef.current.contains(e.target as Node)) save();
+      const target = e.target as Element;
+      // 날짜 달력(DatePicker)은 카드 바깥에 그려지지만 편집의 일부다
+      if (target.closest('[data-slot=popover-content]')) return;
+      if (cardRef.current && !cardRef.current.contains(target)) save();
     };
     window.addEventListener('keydown', saveOnShortcut);
     document.addEventListener('pointerdown', saveOnOutsidePointer);
@@ -108,12 +111,12 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
         e.stopPropagation();
         onDone();
       }}
-      className="bg-surface ring-main-color relative z-10 flex flex-col gap-1.5 rounded-xl py-2.5 pr-2 pl-3.5 ring-[1.5px] [--event-color:var(--color-zinc-600)] ring-inset dark:[--event-color:var(--color-zinc-300)]"
+      className="bg-surface ring-main-color flex shrink-0 flex-col gap-1.5 rounded-xl p-3 ring-[1.5px] [--event-color:var(--color-zinc-600)] ring-inset dark:[--event-color:var(--color-zinc-300)]"
     >
       <input
         placeholder="제목"
         aria-label="제목"
-        className="text-primary placeholder:text-secondary w-full bg-transparent text-[15px] font-medium outline-none"
+        className="text-primary placeholder:text-secondary w-full bg-transparent font-semibold outline-none"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         autoComplete="off"
@@ -130,9 +133,11 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
       {chipLists.length > 1 && <TaskListChips lists={chipLists} value={listId} onChange={setListId} hiddenListId={hiddenListIds.has(task.listId) ? task.listId : undefined} />}
       <div className="flex items-center gap-2">
         <DatePicker value={dueDate} onChange={setDueDate} />
-        {leavesThisDay && <span className="text-secondary text-xs">이날 목록에서 빠져요</span>}
         <button type="button" aria-label="할 일 삭제하기" onClick={remove} className="ml-auto flex size-8 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10">
           <Trash2 strokeWidth={1.5} className="size-4" />
+        </button>
+        <button type="submit" className="rounded-lg bg-zinc-700 px-4 py-1.5 text-sm font-semibold text-white transition-transform hover:scale-105 dark:bg-zinc-300 dark:text-zinc-800">
+          수정
         </button>
       </div>
     </form>

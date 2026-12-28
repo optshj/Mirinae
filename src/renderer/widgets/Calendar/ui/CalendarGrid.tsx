@@ -18,7 +18,7 @@ const LANE_GAP_PX = 4;
 type Holidays = ReturnType<typeof buildHolidays>;
 const NO_HOLIDAYS: Holidays = { dates: new Set(), names: {} };
 
-export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' | 'month' | 'direction'>) {
+export function CalendarGrid({ days, month, direction, eventDrag }: Pick<DateProps, 'days' | 'month' | 'direction'> & { eventDrag: ReturnType<typeof useEventDrag> }) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [open, setOpen] = useState(false);
   const [maxLanes, setMaxLanes] = useState(1);
@@ -26,7 +26,7 @@ export function CalendarGrid({ days, month, direction }: Pick<DateProps, 'days' 
 
   const { items } = useCalendarItems();
   const tasks = useVisibleTasks();
-  const { drag, previewRange, ghostRef, posRef, startDrag, startTaskDrag } = useEventDrag();
+  const { drag, previewRange, ghostRef, posRef, startDrag, startTaskDrag } = eventDrag;
   const { data: holidayData } = useHolidayEvents();
   const { showHoliday } = useHoliday();
 

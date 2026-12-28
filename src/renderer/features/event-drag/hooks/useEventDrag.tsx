@@ -99,17 +99,28 @@ export function useEventDrag() {
   const startTaskDrag = (e: React.PointerEvent, task: Task) => {
     if (e.button !== 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    const dueDate = getDueDate(task);
+    if (!dueDate) {
+      // 푸터에서 끄는 날짜 없는 할 일은 달력 칸에 놓일 때의 크기로 보여 주고, 커서가 그 가운데를 잡게 한다
+      const cellWidth = document.querySelector('[data-date]')?.getBoundingClientRect().width ?? rect.width;
+      track(e, { task }, dueDate, { width: cellWidth, height: 20, offsetX: cellWidth / 2, offsetY: 10 }, (dropDate) => commitTaskMove(task, dropDate));
+      return;
+    }
     // 칩 양옆 6px 여백까지 고스트에 포함해 칸 폭과 같게 보이도록
     const ghost = { width: rect.width + 12, height: rect.height, offsetX: e.clientX - rect.left + 6, offsetY: e.clientY - rect.top };
-    track(e, { task }, getDueDate(task), ghost, (dropDate) => commitTaskMove(task, dropDate));
+    track(e, { task }, dueDate, ghost, (dropDate) => commitTaskMove(task, dropDate));
   };
 
   const commitTaskMove = (task: Task, dropDate: string) => {
     updateTask({ task, patch: { due: toDue(dropDate) } });
     showUndoToast('success', '할 일을 옮겼어요', () => {
-      updateTask({ task: { ...task, due: toDue(dropDate) }, patch: { due: task.due } });
+      updateTask({ task: { ...task, due: toDue(dropDate) }, patch: { due: task.due ?? '' } });
       posthog.capture('drag_move_task_undo');
     });
+    if (!getDueDate(task)) {
+      posthog.capture('assign_undated_task_date', { source: 'drag' });
+      return;
+    }
     posthog.capture('drag_move_task', { day_delta: dayjs(dropDate).diff(getDueDate(task), 'day') });
   };
 

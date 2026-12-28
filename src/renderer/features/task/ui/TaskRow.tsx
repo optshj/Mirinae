@@ -52,7 +52,7 @@ export function TaskCheck({ task, onToggled }: { task: Task; onToggled?: (comple
       }}
       onPointerDown={(e) => e.stopPropagation()}
       className={cn(
-        'flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors',
+        'flex size-4 shrink-0 items-center justify-center rounded border-[1.5px] transition-colors',
         done ? 'border-zinc-400 bg-zinc-400 text-white dark:border-zinc-500 dark:bg-zinc-500' : 'hover:border-main-color border-zinc-400 dark:border-zinc-500'
       )}
     >
@@ -103,15 +103,14 @@ export function TaskRow({ task, onToggled, onOpen, showDue = false, indent = fal
       {...props}
       onClick={onOpen}
       className={cn(
-        'relative flex cursor-pointer items-center gap-2.5 py-[5px] pl-3.5 pr-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5',
-        // 줄 사이 구분선. 호버 때 숨기면 마우스가 지나갈 때마다 선이 깜빡여 꿈틀거려 보이므로 늘 둔다
-        'not-first:before:absolute not-first:before:left-3.5 not-first:before:right-0 not-first:before:top-0 not-first:before:h-px not-first:before:bg-black/7 dark:not-first:before:bg-white/8',
-        indent ? 'ml-6 min-h-[34px]' : 'min-h-[42px]',
+        // 일정 카드(EditEventForm)와 같은 여백·모서리
+        'flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl bg-black/[0.035] p-3 transition-colors hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10',
+        indent && 'ml-6',
         className
       )}
     >
       <div className={cn('min-w-0 flex-1', done && 'opacity-50')}>
-        <span className={cn('text-primary block truncate', indent ? 'text-[13.5px]' : 'text-[15px] font-medium', done && 'line-through decoration-current/40')}>{task.title || '(제목 없음)'}</span>
+        <span className={cn('text-primary block truncate', indent ? 'text-[13.5px]' : 'font-semibold', done && 'line-through decoration-current/40')}>{task.title || '(제목 없음)'}</span>
         {task.notes && <span className="text-secondary block truncate text-xs">{task.notes}</span>}
       </div>
       {listName && <span className="text-secondary max-w-24 shrink-0 truncate text-xs">{listName}</span>}

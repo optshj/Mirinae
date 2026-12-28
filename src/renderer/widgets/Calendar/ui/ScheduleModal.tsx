@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { AddEventForm, CompleteEventButton, DeleteEventButton, EditEventForm } from '@/features/event';
 import { TaskDaySection, useTaskFormMode } from '@/features/task';
 import { useCalendarItems, getEventRange } from '@/entities/event';
-import { getDueDate, useVisibleTasks } from '@/entities/task';
+import { getDueDate, useShowTasks, useVisibleTasks } from '@/entities/task';
 import { DialogContent, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { useLogin } from '@/shared/hooks/useLogin';
@@ -22,6 +22,7 @@ export function ScheduleModal({ date }: { date: Date }) {
     return start <= targetKey && targetKey <= end;
   });
   const taskFormMode = useTaskFormMode();
+  const { showTasks } = useShowTasks();
   const remainingTaskCount = useVisibleTasks().filter((task) => getDueDate(task) === targetKey && task.status !== 'completed').length;
 
   // 탭을 누르면(이미 선택된 탭이라도) 열려 있던 편집 폼을 확인 없이 버리고 목록으로 돌아간다
@@ -29,8 +30,6 @@ export function ScheduleModal({ date }: { date: Date }) {
   const resetOnClick = () => setResetKey((key) => key + 1);
 
   return (
-    // 위쪽을 고정하고 아래로만 늘어나게 해서, 탭 전환·할 일 추가로 높이가 바뀌어도 탭·입력칸이 제자리에 있게 한다.
-    // overflow를 주면 모달 안에 뜨는 DatePicker·RangePicker 달력이 갇혀 스크롤이 생기므로 주지 않는다
     <DialogContent className="top-[max(1.5rem,calc(50%-200px))] translate-y-0 grid-cols-[minmax(0,1fr)] content-start">
       <DialogHeader className="mb-1 text-left">
         <DialogTitle className="flex flex-row items-baseline gap-2 pr-8">
@@ -54,15 +53,19 @@ export function ScheduleModal({ date }: { date: Date }) {
         </div>
       ) : (
         <Tabs defaultValue="events" className="gap-3">
-          {/* 일정 추가 폼이 열리면 폼 맨 위의 [일정 | 할 일]이 대신하므로 숨긴다 */}
-          <TabsList className="w-full [html:has(#add-event-form)_&]:hidden">
-            <TabsTrigger value="events" onClick={resetOnClick} className="flex-1">
-              일정
-            </TabsTrigger>
-            <TabsTrigger value="tasks" onClick={resetOnClick} className="flex-1 gap-1.5">
-              할 일{remainingTaskCount > 0 && <span className="bg-main-color/20 text-primary rounded-full px-1.5 text-xs leading-4 font-semibold tabular-nums">{remainingTaskCount}</span>}
-            </TabsTrigger>
-          </TabsList>
+          {/* 일정 추가 폼이 열리면 폼 맨 위의 [일정 | 할 일]이 대신하므로 숨긴다. 할 일을 껐으면 일정만 보인다 */}
+          {showTasks && (
+            <TabsList className="w-full [html:has(#add-event-form)_&]:hidden">
+              <TabsTrigger value="events" onClick={resetOnClick} className="flex-1 gap-1.5">
+                일정
+                <TabCount count={events.length} />
+              </TabsTrigger>
+              <TabsTrigger value="tasks" onClick={resetOnClick} className="flex-1 gap-1.5">
+                할 일
+                <TabCount count={remainingTaskCount} />
+              </TabsTrigger>
+            </TabsList>
+          )}
           <TabsContent key={`events-${resetKey}`} value="events" className="flex flex-col gap-2">
             {events.map((event) => {
               return <EditEventForm key={event.id} event={event} completeButton={<CompleteEventButton event={event} />} deleteButton={<DeleteEventButton event={event} />} />;
@@ -84,4 +87,10 @@ export function ScheduleModal({ date }: { date: Date }) {
       )}
     </DialogContent>
   );
+}
+
+/** 탭 이름 옆의 흐린 개수. 0이면 숨긴다 */
+function TabCount({ count }: { count: number }) {
+  if (count === 0) return null;
+  return <span className="text-secondary font-normal tabular-nums">{count}</span>;
 }

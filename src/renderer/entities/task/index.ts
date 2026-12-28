@@ -7,6 +7,7 @@ export type { TaskChip as TaskChipPlacement } from './lib/placeTaskChips';
 export { useTaskAccess } from './hooks/useTaskAccess';
 export { useTaskLists, useTasks, useVisibleTasks } from './hooks/useTasks';
 export { useHiddenTaskLists } from './hooks/useHiddenTaskLists';
+export { useShowTasks } from './hooks/useShowTasks';
 export { useAddTask } from './hooks/useAddTask';
 export { useUpdateTask } from './hooks/useUpdateTask';
 export { useDeleteTask } from './hooks/useDeleteTask';

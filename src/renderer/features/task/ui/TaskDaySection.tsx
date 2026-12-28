@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ListChecks } from 'lucide-react';
 import { getDueDate, orderTasks, useHiddenTaskLists, useTaskAccess, useTaskLists, useVisibleTasks } from '@/entities/task';
+import { GoogleIcon } from '@/shared/icon/GoogleIcon';
 import { cn } from '@/shared/lib/utils';
 import { TaskRow } from './TaskRow';
 import { TaskQuickAdd } from './TaskQuickAdd';
@@ -9,18 +10,23 @@ import { TaskEditForm } from './TaskEditForm';
 const ROWS_SHOWN = 6;
 const HIGHLIGHT_MS = 1200;
 
-/** 날짜 모달의 할 일 탭. 권한이 없으면 연결 안내를, 있으면 그날 할 일을 보여 준다. */
+/** 날짜 모달의 할 일 탭. 권한이 없으면 연동 안내를, 있으면 그날 할 일을 보여 준다. */
 export function TaskDaySection({ date }: { date: string }) {
-  const { granted, connect, connecting } = useTaskAccess();
+  const { granted, connect } = useTaskAccess();
 
   if (!granted) {
     return (
-      <div className="flex flex-col items-center py-6 text-center">
-        <ListChecks size={36} strokeWidth={0.75} className="text-secondary mb-3" />
-        <h3 className="text-primary text-lg font-medium">할 일 권한이 필요해요</h3>
-        <p className="text-secondary mt-1 text-sm">구글 할 일을 불러오고 추가하려면 권한을 허용해 주세요</p>
-        <button type="button" disabled={connecting} onClick={() => connect()} className="border-primary bg-layer text-primary mt-4 rounded-lg border px-4 py-2 text-sm shadow-xs disabled:opacity-50">
-          다시 연결하기
+      // 일정 탭의 "일정이 없어요" 안내(ScheduleModal)와 글자 크기·간격·버튼 크기를 맞춘다
+      <div className="flex flex-col items-center justify-center text-center">
+        <div className="text-secondary my-4 flex items-center justify-center">
+          <ListChecks size={36} strokeWidth={0.75} />
+        </div>
+        <h3 className="text-primary text-lg font-medium">할 일도 달력에서 함께 보세요</h3>
+        <p className="text-secondary mt-1 mb-6 text-sm">구글 할 일을 가져오고, 여기서 바로 추가할 수 있어요</p>
+        {/* 연동 중에 다시 누르면 메인이 같은 로그인 페이지를 다시 연다(브라우저를 닫아 버렸을 때) */}
+        <button type="button" onClick={() => connect()} className="border-primary bg-layer flex h-13 w-full items-center justify-center gap-2.5 rounded-xl border pr-3 pl-2.5 text-left shadow-xs">
+          <GoogleIcon />
+          <span className="text-primary">구글 할 일 연동하기</span>
         </button>
       </div>
     );
@@ -64,9 +70,7 @@ function TaskDay({ date }: { date: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      {visibleLists.length > 0 ? <TaskQuickAdd date={date} lists={visibleLists} onAdded={showAdded} /> : <p className="text-secondary py-4 text-center text-sm">모든 할 일 목록을 숨겼어요</p>}
-
+    <div className="flex flex-col gap-2">
       {showFilter && (
         <div className="flex flex-wrap gap-1.5">
           {[{ id: '', title: '전체' }, ...listsWithTasks].map((list) => (
@@ -89,7 +93,8 @@ function TaskDay({ date }: { date: string }) {
       )}
 
       {rows.length > 0 && (
-        <div className="flex flex-col overflow-hidden rounded-xl bg-black/[0.035] dark:bg-white/5">
+        // 할 일이 많아도 아래 추가 칸이 화면 밖으로 밀리지 않게 카드 목록만 스크롤한다
+        <div className="flex max-h-[max(8rem,calc(100vh-max(1.5rem,50vh-200px)-300px))] flex-col gap-2 overflow-y-auto rounded-xl">
           {shownRows.map((task) =>
             task.id === editingTaskId ? (
               <TaskEditForm key={task.id} task={task} modalDate={date} onDone={() => setEditingTaskId('')} />
@@ -100,17 +105,30 @@ function TaskDay({ date }: { date: string }) {
                 indent={Boolean(task.parent)}
                 listName={showFilter && !filterListId ? listTitleById.get(task.listId) : undefined}
                 onOpen={() => setEditingTaskId(task.id)}
-                className={cn(task.id === highlightedTaskId && 'bg-main-color/15')}
+                className={cn(task.id === highlightedTaskId && 'bg-main-color/15 dark:bg-main-color/15')}
               />
             )
           )}
           {hiddenCount > 0 && (
-            <button type="button" onClick={() => setExpanded(true)} className="text-secondary hover:text-primary self-start rounded-md px-3.5 pt-1.5 pb-2 text-xs transition-colors">
+            <button type="button" onClick={() => setExpanded(true)} className="text-secondary hover:text-primary shrink-0 self-start rounded-md px-3 py-1 text-xs transition-colors">
               {hiddenCount}개 더
             </button>
           )}
         </div>
       )}
+
+      {rows.length === 0 && visibleLists.length > 0 && (
+        // 일정 탭의 "일정이 없어요"(ScheduleModal)와 같은 모양
+        <div className="flex flex-col items-center justify-center text-center">
+          <div className="text-secondary my-4 flex items-center justify-center">
+            <ListChecks size={36} strokeWidth={0.75} />
+          </div>
+          <h3 className="text-primary text-lg font-medium">할 일이 없어요</h3>
+          <p className="text-secondary mt-1 mb-4 text-sm">아래 칸에 적어 바로 추가해보세요.</p>
+        </div>
+      )}
+
+      {visibleLists.length > 0 ? <TaskQuickAdd date={date} lists={visibleLists} onAdded={showAdded} /> : <p className="text-secondary py-4 text-center text-sm">모든 할 일 목록을 숨겼어요</p>}
     </div>
   );
 }

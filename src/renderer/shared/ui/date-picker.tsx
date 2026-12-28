@@ -1,8 +1,9 @@
 import dayjs from 'dayjs';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { MonthGrid } from './range-picker';
+import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 /** 한 달짜리 미니 달력. 날짜 하나를 고른다. 선택 색은 부모의 --event-color를 따른다. */
 export function DateGrid({ value, onPick, className }: { value: string; onPick: (date: string) => void; className?: string }) {
@@ -26,25 +27,13 @@ export function DateGrid({ value, onPick, className }: { value: string; onPick: 
   );
 }
 
-/** 날짜 버튼 + 누르면 아래에 미니 달력. 고르면 닫힌다. */
+/** 날짜 버튼 + 누르면 아래에 미니 달력. 고르면 닫힌다. 스크롤 목록 안에서도 잘리지 않게 Popover로 띄운다. */
 export function DatePicker({ value, onChange }: { value: string; onChange: (date: string) => void }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOnOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener('mousedown', closeOnOutside);
-    return () => window.removeEventListener('mousedown', closeOnOutside);
-  }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         className={cn(
           'text-primary flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors',
           open ? 'border-(--event-color) bg-zinc-50 dark:bg-zinc-800' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -52,18 +41,17 @@ export function DatePicker({ value, onChange }: { value: string; onChange: (date
       >
         <Calendar className="size-4 shrink-0 text-zinc-400" />
         <span className="tabular-nums">{dayjs(value).format('M월 D일 (dd)')}</span>
-      </button>
-      {open && (
-        <div className="bg-layer border-primary animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 absolute top-full left-0 z-50 mt-1 origin-top rounded-xl border p-3 shadow-lg duration-150">
-          <DateGrid
-            value={value}
-            onPick={(date) => {
-              onChange(date);
-              setOpen(false);
-            }}
-          />
-        </div>
-      )}
-    </div>
+      </PopoverTrigger>
+      {/* body에 그려져 부모의 --event-color를 물려받지 못하므로 중립색을 직접 준다 */}
+      <PopoverContent align="start" className="w-auto p-3 [--event-color:var(--color-zinc-600)] dark:[--event-color:var(--color-zinc-300)]">
+        <DateGrid
+          value={value}
+          onPick={(date) => {
+            onChange(date);
+            setOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }

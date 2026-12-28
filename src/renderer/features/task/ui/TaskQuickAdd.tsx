@@ -13,7 +13,7 @@ interface TaskQuickAddProps {
   onAdded: (listId: string) => void;
 }
 
-/** 날짜 모달 할 일 탭 맨 위의 추가 칸. 마감은 모달 날짜로 정해지고, 목록 칩은 늘 펼쳐 둔다. */
+/** 날짜 모달 할 일 탭 맨 아래의 추가 칸. 일정 탭의 "일정 추가" 버튼과 같은 자리·테두리. 마감은 모달 날짜로 정해지고, 목록 칩은 늘 펼쳐 둔다. */
 export function TaskQuickAdd({ date, lists, onAdded }: TaskQuickAddProps) {
   const [title, setTitle] = useState('');
   const { listId, pickList } = useLastUsedTaskList(lists);
@@ -29,15 +29,15 @@ export function TaskQuickAdd({ date, lists, onAdded }: TaskQuickAddProps) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-black/[0.03] p-2 dark:bg-white/5">
+    <div className="flex flex-col gap-2 rounded-xl border-2 border-dashed p-2">
       <form onSubmit={submit} className="flex items-center gap-2 px-1">
         <Plus className="text-secondary size-[18px] shrink-0" strokeWidth={1.5} />
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="할 일 추가"
-          aria-label="할 일 추가"
-          className="text-primary placeholder:text-secondary min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none"
+          placeholder="할 일을 입력하세요"
+          aria-label="할 일을 입력하세요"
+          className="text-primary placeholder:text-secondary min-w-0 flex-1 bg-transparent py-1 outline-none"
         />
       </form>
       {lists.length > 1 && <TaskListChips lists={lists} value={listId} onChange={pickList} className="px-1 pb-0.5" />}
