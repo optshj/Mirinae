@@ -37,7 +37,7 @@ export function SettingsMegaMenu() {
               key={id}
               onClick={() => setActiveCategory(id)}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-lg py-2 text-center text-xs leading-none transition-colors',
+                'flex cursor-pointer flex-col items-center gap-1 rounded-lg py-2 text-center text-xs leading-none transition-colors',
                 isActive ? 'bg-main-color/25 text-primary font-semibold' : 'text-secondary hover:bg-main-color/10 hover:text-primary'
               )}
             >

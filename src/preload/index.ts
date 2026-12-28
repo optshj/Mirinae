@@ -15,6 +15,7 @@ export interface Api {
   loginGoogleOAuth: () => Promise<void>;
   restoreSession: () => Promise<boolean>;
   logoutGoogleOAuth: () => Promise<boolean>;
+  getGrantedScopes: () => Promise<string[]>;
   googleRequest: (url: string, init?: { method?: string; body?: string }) => Promise<{ status: number; body: unknown }>;
   onAuthExpired: (callback: () => void) => () => void;
 
@@ -43,6 +44,7 @@ const api = {
   loginGoogleOAuth: () => ipcRenderer.invoke('login-google-oauth'),
   logoutGoogleOAuth: () => ipcRenderer.invoke('logout-google-oauth'),
   restoreSession: () => ipcRenderer.invoke('restore-session'),
+  getGrantedScopes: () => ipcRenderer.invoke('get-granted-scopes'),
   googleRequest: (url: string, init?: { method?: string; body?: string }) => ipcRenderer.invoke('google-request', url, init),
   onAuthExpired: (callback: () => void) => {
     const listener = () => callback();

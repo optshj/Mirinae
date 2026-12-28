@@ -12,21 +12,18 @@ interface FooterEventProps {
   items: CalendarEvent[];
   title: React.ReactNode;
   description: string;
-  headerButton?: React.ReactNode;
   hideDate?: boolean;
 }
-export function FooterEvent({ items, title, description, headerButton, hideDate }: FooterEventProps) {
+export function FooterEvent({ items, title, description, hideDate }: FooterEventProps) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const visibleItems = items.slice(current * PAGE_SIZE, current * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <section className="border-surface flex min-w-0 flex-col border-l p-4 first:border-l-0">
+    <section className="border-surface @container flex min-w-0 flex-col border-l p-4 first:border-l-0">
       <div className="flex h-9 shrink-0 items-center gap-2">
         <h3 className="text-primary min-w-0 text-sm font-semibold whitespace-nowrap">{title}</h3>
-        {headerButton}
-
         {pages > 1 && (
           <div className="ml-auto flex items-center">
             <Button onClick={() => setPage(current - 1)} disabled={current === 0} variant="ghost" size="icon" className="size-7">
@@ -62,11 +59,16 @@ function FooterEventRow({ event, hideDate }: { event: CalendarEvent; hideDate?: 
   const meta = cn('text-xs whitespace-nowrap tabular-nums', completed ? 'text-secondary line-through' : 'text-zinc-500 dark:text-zinc-400');
 
   return (
-    <div className={cn('grid h-7 items-center gap-2.5 text-[13px]', hideDate ? 'grid-cols-[0.5rem_minmax(0,1fr)_2.25rem]' : 'grid-cols-[0.5rem_minmax(0,1fr)_2.5rem_2.25rem]')}>
+    <div
+      className={cn(
+        'grid h-7 items-center gap-2.5 text-[13px]',
+        hideDate ? 'grid-cols-[0.5rem_minmax(0,1fr)_2.25rem]' : 'grid-cols-[0.5rem_minmax(0,1fr)_2.5rem] @min-[150px]:grid-cols-[0.5rem_minmax(0,1fr)_2.5rem_2.25rem]'
+      )}
+    >
       <i className={cn(`event-color-${event.colorId} justify-self-center rounded-full bg-(--event-color) dark:saturate-70`, isBar ? 'h-3 w-1' : 'h-2 w-2')} />
       <span className={cn('truncate font-medium', completed ? 'text-secondary line-through' : 'text-primary')}>{event.summary}</span>
       {!hideDate && <span className={meta}>{date}</span>}
-      <span className={cn(meta, 'text-right')}>{time}</span>
+      <span className={cn(meta, 'text-right', !hideDate && 'hidden @min-[150px]:inline')}>{time}</span>
     </div>
   );
 }

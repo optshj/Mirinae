@@ -1,2 +1,1 @@
-export { CalendarGrid } from './ui/CalendarGrid';
-export { MiniCalendarGrid } from './ui/MiniCalendarGrid';
+export { CalendarView } from './ui/CalendarView';

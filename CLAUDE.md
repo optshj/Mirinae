@@ -19,3 +19,10 @@
 
 - `wallpaper.ts`는 Windows가 아니면 아무것도 하지 않는다(`user32.dll`은 부착할 때만 불러온다). mac에선 앱이 일반 창으로 뜬다. mac용 부착 구현을 `attachWallpaper`의 플랫폼 분기에 넣어야 한다 (`koffi`는 mac도 지원하므로 Objective-C 런타임 호출로 같은 파일 구조를 유지할 수 있다).
 - `electron-builder.json`에 mac 타겟이 없다.
+
+## 코드 작성 규칙
+
+- **변수 이름은 뜻이 드러나게** — 한 글자·줄임 이름(`t`, `l`, `r`, `m`, `qc`, `v`, `ctx`, `idx`, `res`, `fn`) 금지. 콜백 인자도 `(task) =>`, `(list) =>`처럼 쓰고, 바깥에 같은 이름이 있으면 `item`처럼 구분한다. Map은 `childrenByParentId`처럼 키가 드러나게 짓는다. 예외는 이벤트 핸들러의 `e`뿐(기존 관례).
+- **한 줄에 몰아 쓰지 않는다** — prettier `printWidth`가 200이라 길게 써도 그대로 남는다. 옵션이 셋 이상인 객체(`queryOptions`, `useQuery`, `useMutation`)는 `entities/event/api/queries.ts`처럼 한 줄에 하나씩 풀고, 긴 계산식은 이름 있는 변수·함수로 빼낸다. Tailwind 클래스 문자열만 예외.
+- **entities 폴더 구조는 `entities/event`를 따른다** — `api/`(요청·`queries.ts`), `hooks/`(훅 하나에 파일 하나), `lib/`(순수 함수·테스트), `ui/`. 파일을 한 폴더에 몰아넣지 않는다.
+- **shadcn 컴포넌트는 CLI 결과를 그대로 쓰지 않는다** — `cssVariables: false`라 `npx shadcn add`가 `cn` 오경로·`oklch(...)` 깨진 클래스를 만들고 쓸데없는 `cn` 패키지까지 설치한다. `shared/ui`의 기존 파일 형식(`radix-ui` import, `@/shared/lib/utils`의 `cn`, 프로젝트 색 토큰)으로 다시 쓰고 `package.json` 변경은 되돌린다.
