@@ -67,10 +67,10 @@ export function RangePicker({ start, end, onChange }: RangePickerProps) {
           onMouseLeave={() => setHover(null)}
         >
           <div className="relative flex gap-4">
-            <button type="button" className="text-secondary hover:text-primary absolute top-0 left-0 z-10 rounded p-1" onClick={() => setViewMonth((m) => m.subtract(1, 'month'))}>
+            <button type="button" className="text-secondary hover:text-primary absolute top-0 left-0 z-10 rounded p-1 transition-colors" onClick={() => setViewMonth((m) => m.subtract(1, 'month'))}>
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button type="button" className="text-secondary hover:text-primary absolute top-0 right-0 z-10 rounded p-1" onClick={() => setViewMonth((m) => m.add(1, 'month'))}>
+            <button type="button" className="text-secondary hover:text-primary absolute top-0 right-0 z-10 rounded p-1 transition-colors" onClick={() => setViewMonth((m) => m.add(1, 'month'))}>
               <ChevronRight className="h-4 w-4" />
             </button>
             <MonthGrid month={viewMonth} start={start} rangeEnd={rangeEnd} onDayClick={handleDayClick} onDayHover={setHover} />

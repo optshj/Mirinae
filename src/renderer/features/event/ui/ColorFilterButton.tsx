@@ -26,7 +26,7 @@ export function ColorFilterButton() {
             clearFilter();
             posthog.capture('color_filter_cleared');
           }}
-          className="text-muted-foreground hover:text-foreground w-full rounded text-xs transition-colors"
+          className="text-muted-foreground hover:text-foreground w-full cursor-pointer rounded-md py-1 text-xs transition-colors hover:bg-black/10 dark:hover:bg-white/15"
         >
           필터 초기화
         </button>
