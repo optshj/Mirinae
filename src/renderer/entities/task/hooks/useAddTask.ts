@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Task } from '@/shared/types/TaskType';
 import { taskApi } from '../api';
 import { TaskInput } from '../types';
@@ -35,7 +36,10 @@ export function useAddTask() {
       }
       return { previousTasks };
     },
-    onError: (_error, { listId }, context) => queryClient.setQueryData(taskKeys.tasks(listId), context?.previousTasks),
+    onError: (_error, { listId }, context) => {
+      queryClient.setQueryData(taskKeys.tasks(listId), context?.previousTasks);
+      toast.error('할 일을 추가하지 못했어요');
+    },
     onSettled: (_data, _error, { listId }) => queryClient.invalidateQueries({ queryKey: taskKeys.tasks(listId) })
   });
 

@@ -82,7 +82,7 @@ export function TaskDelete({ task }: { task: Task }) {
 }
 
 /** 일정 카드의 완료·삭제 버튼(CompleteEventButton, DeleteEventButton)과 같은 모양 */
-function RowIconButton({ label, onClick, className, children }: { label: string; onClick: () => void; className?: string; children: React.ReactNode }) {
+function CardIconButton({ label, onClick, className, children }: { label: string; onClick: () => void; className?: string; children: React.ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -103,7 +103,7 @@ function RowIconButton({ label, onClick, className, children }: { label: string;
   );
 }
 
-interface TaskRowProps extends Omit<React.ComponentProps<'div'>, 'onClick'> {
+interface TaskCardProps extends Omit<React.ComponentProps<'div'>, 'onClick'> {
   task: Task;
   onToggled?: (completed: boolean) => void;
   onOpen: () => void;
@@ -112,7 +112,7 @@ interface TaskRowProps extends Omit<React.ComponentProps<'div'>, 'onClick'> {
   /** 여러 목록을 한 판에 섞어 보여 줄 때 줄 끝에 흐리게 붙이는 목록 이름 */
   listName?: string;
 }
-export function TaskRow({ task, onToggled, onOpen, showDue = false, indent = false, listName, className, ...props }: TaskRowProps) {
+export function TaskCard({ task, onToggled, onOpen, showDue = false, indent = false, listName, className, ...props }: TaskCardProps) {
   const toggle = useToggleTask(task, onToggled);
   const removeTask = useRemoveTask();
   const done = task.status === 'completed';
@@ -123,8 +123,8 @@ export function TaskRow({ task, onToggled, onOpen, showDue = false, indent = fal
       {...props}
       onClick={onOpen}
       className={cn(
-        // 일정 카드(EditEventForm)와 같은 여백·모서리
-        'flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl bg-black/[0.035] p-3 transition-colors hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10',
+        // 일정 카드(EditEventForm)와 같은 여백·모서리·높이(메모가 없어도 64px)
+        'flex min-h-16 shrink-0 cursor-pointer items-center gap-2.5 rounded-xl bg-black/[0.035] p-3 transition-colors hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10',
         indent && 'ml-6',
         className
       )}
@@ -140,12 +140,12 @@ export function TaskRow({ task, onToggled, onOpen, showDue = false, indent = fal
         </span>
       )}
       <div className="text-primary flex shrink-0 items-center">
-        <RowIconButton label={done ? '미완료로 표시하기' : '할 일 완료하기'} onClick={toggle} className={cn(done && 'opacity-25')}>
+        <CardIconButton label={done ? '미완료로 표시하기' : '할 일 완료하기'} onClick={toggle} className={cn(done && 'opacity-25')}>
           <Check strokeWidth={1.5} size={18} />
-        </RowIconButton>
-        <RowIconButton label="할 일 삭제하기" onClick={() => removeTask(task)}>
+        </CardIconButton>
+        <CardIconButton label="할 일 삭제하기" onClick={() => removeTask(task)}>
           <X strokeWidth={1.5} size={18} />
-        </RowIconButton>
+        </CardIconButton>
       </div>
     </div>
   );

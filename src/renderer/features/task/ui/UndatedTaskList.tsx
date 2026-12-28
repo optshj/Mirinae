@@ -4,7 +4,7 @@ import { useTaskLists } from '@/entities/task';
 import { DateGrid } from '@/shared/ui/date-picker';
 import { useAssignTaskDate } from '../hooks/useAssignTaskDate';
 import { useUndatedTasks } from '../hooks/useUndatedTasks';
-import { TaskCheck, TaskDelete } from './TaskRow';
+import { TaskCheck, TaskDelete } from './TaskCard';
 
 export function UndatedTaskList() {
   const undatedTasks = useUndatedTasks();

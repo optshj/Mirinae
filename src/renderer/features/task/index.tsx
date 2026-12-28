@@ -1,4 +1,4 @@
-export { TaskRow, TaskCheck } from './ui/TaskRow';
+export { TaskCard, TaskCheck } from './ui/TaskCard';
 export { TaskDaySection } from './ui/TaskDaySection';
 export { TaskMenuSection } from './ui/TaskMenuSection';
 export { SomedayPanel } from './ui/SomedayPanel';

@@ -3,7 +3,7 @@ import { ListChecks } from 'lucide-react';
 import { getDueDate, orderTasks, useHiddenTaskLists, useTaskAccess, useTaskLists, useVisibleTasks } from '@/entities/task';
 import { GoogleIcon } from '@/shared/icon/GoogleIcon';
 import { cn } from '@/shared/lib/utils';
-import { TaskRow } from './TaskRow';
+import { TaskCard } from './TaskCard';
 import { TaskQuickAdd } from './TaskQuickAdd';
 import { TaskEditForm } from './TaskEditForm';
 
@@ -99,7 +99,7 @@ function TaskDay({ date }: { date: string }) {
             task.id === editingTaskId ? (
               <TaskEditForm key={task.id} task={task} modalDate={date} onDone={() => setEditingTaskId('')} />
             ) : (
-              <TaskRow
+              <TaskCard
                 key={task.id}
                 task={task}
                 indent={Boolean(task.parent)}

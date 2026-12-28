@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { GoogleTaskList, Task } from '@/shared/types/TaskType';
 import { useAssignTaskDate } from '../hooks/useAssignTaskDate';
 import { useLastUsedTaskList } from '../hooks/useLastUsedTaskList';
-import { TaskCheck, TaskDelete } from './TaskRow';
+import { TaskCheck, TaskDelete } from './TaskCard';
 import { UndatedTaskList } from './UndatedTaskList';
 
 const ROWS_SHOWN = 4;
@@ -113,14 +113,12 @@ function SomedayInput({ lists, onClose }: { lists: GoogleTaskList[]; onClose: ()
     addTask(
       { listId, input: { title: newTitle } },
       {
-        onError: () => {
-          toast.error('할 일을 추가하지 못했어요');
-          // 그새 다른 걸 적고 있지 않다면 적은 내용을 되살린다
-          setTitle((current) => current || newTitle);
-        }
+        // 그새 다른 걸 적고 있지 않다면 적은 내용을 되살린다
+        onError: () => setTitle((current) => current || newTitle)
       }
     );
     posthog.capture('add_task', { list_count: lists.length, source: 'someday' });
+    toast.success('할 일을 추가했어요');
     setTitle('');
   };
 

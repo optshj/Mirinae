@@ -225,9 +225,6 @@ const startLogin = async () => {
     authUrl.searchParams.append('redirect_uri', redirectUri);
     authUrl.searchParams.append('response_type', 'code');
     authUrl.searchParams.append('scope', `${SCOPES} ${TASKS_SCOPE}`);
-    authUrl.searchParams.append('include_granted_scopes', 'true');
-    // 이미 로그인한 사용자가 할 일 권한을 받을 때도 새 권한이 담긴 refresh 토큰을 확실히 받으려고 동의 화면을 띄운다
-    authUrl.searchParams.append('prompt', 'consent');
     authUrl.searchParams.append('code_challenge', codeChallenge);
     authUrl.searchParams.append('code_challenge_method', 'S256');
     authUrl.searchParams.append('access_type', 'offline');
@@ -237,10 +234,8 @@ const startLogin = async () => {
 
   const tokens = await fetchAccessTokens(authCode, codeVerifier, redirectUri);
   log.info('[OAuth] 받은 범위:', tokens.scope);
-  if (!hasAllScopes(tokens.scope)) throw new Error('MISSING_SCOPE (token)'); // 콜백 scope 검사를 통과했는데 토큰이 다른 경우 대비
-  if (tokens.refresh_token) {
-    await keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, tokens.refresh_token);
-  }
+  if (!hasAllScopes(tokens.scope)) throw new Error('MISSING_SCOPE (token)');
+  if (tokens.refresh_token) await keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, tokens.refresh_token);
   accessToken = tokens.access_token;
   grantedScope = tokens.scope ?? '';
 };

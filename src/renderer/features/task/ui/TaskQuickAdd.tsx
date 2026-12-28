@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
 import { toDue, useAddTask } from '@/entities/task';
 import { Input } from '@/shared/ui/input';
 import { posthog } from '@/shared/lib/posthog';
@@ -24,6 +25,7 @@ export function TaskQuickAdd({ date, lists, onAdded }: TaskQuickAddProps) {
     if (!title.trim() || !listId) return;
     addTask({ listId, input: { title: title.trim(), due: toDue(date) } });
     posthog.capture('add_task', { list_count: lists.length });
+    toast.success('할 일을 추가했어요');
     setTitle('');
     onAdded(listId);
   };

@@ -12,10 +12,9 @@ interface FooterEventProps {
   items: CalendarEvent[];
   title: React.ReactNode;
   description: string;
-  headerButton?: React.ReactNode;
   hideDate?: boolean;
 }
-export function FooterEvent({ items, title, description, headerButton, hideDate }: FooterEventProps) {
+export function FooterEvent({ items, title, description, hideDate }: FooterEventProps) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
@@ -25,8 +24,6 @@ export function FooterEvent({ items, title, description, headerButton, hideDate 
     <section className="border-surface @container flex min-w-0 flex-col border-l p-4 first:border-l-0">
       <div className="flex h-9 shrink-0 items-center gap-2">
         <h3 className="text-primary min-w-0 text-sm font-semibold whitespace-nowrap">{title}</h3>
-        {headerButton}
-
         {pages > 1 && (
           <div className="ml-auto flex items-center">
             <Button onClick={() => setPage(current - 1)} disabled={current === 0} variant="ghost" size="icon" className="size-7">
