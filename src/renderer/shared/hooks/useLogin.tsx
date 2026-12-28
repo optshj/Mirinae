@@ -17,6 +17,7 @@ export function LoginProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
 
   const login = async () => {
+    posthog.capture('user_login_started');
     try {
       await window.api.loginGoogleOAuth();
     } catch (error) {

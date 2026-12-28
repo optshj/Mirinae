@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { useLogin } from '@/shared/hooks/useLogin';
 import { posthog } from '@/shared/lib/posthog';
 
@@ -18,16 +19,23 @@ export function useTaskAccess() {
 
   const connect = useMutation({
     mutationFn: async () => {
+      posthog.capture('tasks_connect_started');
       await window.api.loginGoogleOAuth();
       return window.api.getGrantedScopes();
     },
     onSuccess: (granted) => {
       queryClient.setQueryData(GRANTED_SCOPES_KEY, granted);
-      posthog.capture(granted.includes(TASKS_SCOPE) ? 'tasks_connected' : 'tasks_connect_declined');
+      if (granted.includes(TASKS_SCOPE)) {
+        posthog.capture('tasks_connected');
+        return;
+      }
+      posthog.capture('tasks_connect_declined');
+      toast.error('할 일 권한을 체크해야 연동할 수 있어요', { id: 'tasks-connect-error' });
     },
-    onError: () => posthog.capture('tasks_connect_failed')
+    onError: () => {
+      posthog.capture('tasks_connect_failed');
+      toast.error('할 일을 연동하지 못했어요. 다시 시도해 주세요', { id: 'tasks-connect-error' });
+    }
   });
-  // checked: 권한을 아직 확인하는 중인지 구분한다. 시작할 때 "연동하기"가 잠깐 비치지 않게 하는 용도
-  const checked = scopes !== undefined;
-  return { granted: isAuthenticated && checked && scopes.includes(TASKS_SCOPE), checked, connect: connect.mutate };
+  return { granted: isAuthenticated && Boolean(scopes?.includes(TASKS_SCOPE)), connect: connect.mutate };
 }

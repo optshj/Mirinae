@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
-import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getDueDate, toDue, useHiddenTaskLists, useMoveTask, useTaskLists, useUpdateTask } from '@/entities/task';
 import { DatePicker } from '@/shared/ui/date-picker';
@@ -8,7 +7,6 @@ import { posthog } from '@/shared/lib/posthog';
 import { showUndoToast } from '@/shared/ui/sonner';
 import { Task } from '@/shared/types/TaskType';
 import { TaskListChips } from './TaskListChips';
-import { useRemoveTask } from './TaskRow';
 
 interface TaskEditFormProps {
   task: Task;
@@ -18,7 +16,7 @@ interface TaskEditFormProps {
 }
 
 /**
- * 할 일 줄을 누르면 그 자리에서 펼쳐지는 편집 카드. 수정 버튼·바깥 클릭·Enter·Ctrl+Enter면 저장, Esc면 취소.
+ * 할 일 줄을 누르면 그 자리에서 펼쳐지는 편집 카드. 수정 버튼·바깥 클릭·Enter·Ctrl+Enter면 저장, 취소 버튼·Esc면 취소.
  * 바뀐 게 없으면 저장하지 않고 닫기만 한다.
  */
 export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
@@ -30,7 +28,6 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
   const { hiddenListIds } = useHiddenTaskLists();
   const { updateTask, updateTaskAsync } = useUpdateTask();
   const { moveTask, moveTaskAsync } = useMoveTask();
-  const removeTask = useRemoveTask();
 
   // 숨긴 목록은 칩에서 빼되, 지금 할 일이 속한 목록만은 "숨김" 표시로 남긴다
   const chipLists = lists.filter((list) => !hiddenListIds.has(list.id) || list.id === task.listId);
@@ -69,11 +66,6 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
       }
       posthog.capture('edit_task_undo');
     });
-    onDone();
-  };
-
-  const remove = () => {
-    removeTask(task);
     onDone();
   };
 
@@ -133,10 +125,14 @@ export function TaskEditForm({ task, modalDate, onDone }: TaskEditFormProps) {
       {chipLists.length > 1 && <TaskListChips lists={chipLists} value={listId} onChange={setListId} hiddenListId={hiddenListIds.has(task.listId) ? task.listId : undefined} />}
       <div className="flex items-center gap-2">
         <DatePicker value={dueDate} onChange={setDueDate} />
-        <button type="button" aria-label="할 일 삭제하기" onClick={remove} className="ml-auto flex size-8 items-center justify-center rounded-lg text-red-500 transition-colors hover:bg-red-500/10">
-          <Trash2 strokeWidth={1.5} className="size-4" />
+        <button
+          type="button"
+          onClick={onDone}
+          className="ml-auto cursor-pointer rounded-lg border border-zinc-200 px-4 py-1.5 text-sm font-semibold text-zinc-500 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        >
+          취소
         </button>
-        <button type="submit" className="rounded-lg bg-zinc-700 px-4 py-1.5 text-sm font-semibold text-white transition-transform hover:scale-105 dark:bg-zinc-300 dark:text-zinc-800">
+        <button type="submit" className="cursor-pointer rounded-lg bg-zinc-700 px-4 py-1.5 text-sm font-semibold text-white transition-transform hover:scale-105 dark:bg-zinc-300 dark:text-zinc-800">
           수정
         </button>
       </div>

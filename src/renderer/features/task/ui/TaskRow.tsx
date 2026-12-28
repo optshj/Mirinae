@@ -21,7 +21,7 @@ function useToggleTask(task: Task, onToggled?: (completed: boolean) => void) {
 }
 
 /** 즉시 삭제하고 되돌리기 토스트를 띄운다. 되돌리기는 같은 내용으로 다시 만든다 */
-export function useRemoveTask() {
+function useRemoveTask() {
   const { deleteTaskAsync } = useDeleteTask();
   const { addTask } = useAddTask();
 
@@ -57,6 +57,26 @@ export function TaskCheck({ task, onToggled }: { task: Task; onToggled?: (comple
       )}
     >
       {done && <Check strokeWidth={3} className="size-3" />}
+    </button>
+  );
+}
+
+/** 날짜 없는 할 일 줄 끝의 작은 삭제 버튼. TaskCheck처럼 줄의 클릭·끌기로 이어지지 않게 막는다 */
+export function TaskDelete({ task }: { task: Task }) {
+  const removeTask = useRemoveTask();
+
+  return (
+    <button
+      type="button"
+      aria-label="할 일 삭제하기"
+      onClick={(e) => {
+        e.stopPropagation();
+        removeTask(task);
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="text-secondary flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-red-500/15 hover:text-red-500"
+    >
+      <X strokeWidth={1.5} className="size-3.5" />
     </button>
   );
 }

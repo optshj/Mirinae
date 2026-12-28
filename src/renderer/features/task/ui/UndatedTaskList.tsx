@@ -4,9 +4,8 @@ import { useTaskLists } from '@/entities/task';
 import { DateGrid } from '@/shared/ui/date-picker';
 import { useAssignTaskDate } from '../hooks/useAssignTaskDate';
 import { useUndatedTasks } from '../hooks/useUndatedTasks';
-import { TaskCheck } from './TaskRow';
+import { TaskCheck, TaskDelete } from './TaskRow';
 
-/** 푸터 "나중에 할 일" 칸의 "전체 보기". 날짜를 정해 달력으로 보내거나 체크만 한다(편집은 달력에 들어간 뒤 날짜 모달에서). */
 export function UndatedTaskList() {
   const undatedTasks = useUndatedTasks();
   const lists = useTaskLists();
@@ -31,6 +30,7 @@ export function UndatedTaskList() {
               <CalendarDays className="size-3" />
               날짜
             </span>
+            <TaskDelete task={task} />
           </div>
           {pickingTaskId === task.id && <DateGrid value="" onPick={(date) => assignDate(task, date)} className="mx-auto my-2" />}
         </div>
