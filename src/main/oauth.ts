@@ -1,9 +1,9 @@
 import { shell, app } from 'electron';
-import log from 'electron-log';
 import { readFileSync } from 'fs';
 import http from 'http';
 import crypto from 'crypto';
 import keytar from 'keytar';
+import * as Sentry from '@sentry/electron/main';
 import { join } from 'path';
 
 const SERVICE_NAME = 'Mirinae';
@@ -11,6 +11,7 @@ const ACCOUNT_NAME = 'google-refresh-token';
 const CLIENT_ID = process.env.VITE_CLIENT_ID;
 const CLIENT_SECRET = process.env.VITE_CLIENT_SECRET;
 const LOOPBACK_HOST = '127.0.0.1';
+const SCOPE_PREFIX = 'https://www.googleapis.com/auth/'; // 'auth'가 든 값은 Sentry가 [Filtered]로 가려서, 보낼 땐 떼어낸다
 const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events.owned';
 const TASKS_SCOPE = 'https://www.googleapis.com/auth/tasks';
 
@@ -49,15 +50,17 @@ const startAuthServer = (onListening: (redirectUri: string) => void): Promise<st
       const url = new URL(req.url!, `http://${req.headers.host}`);
       const code = url.searchParams.get('code');
       const error = url.searchParams.get('error');
+      const scope = url.searchParams.get('scope') ?? '';
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
 
-      if (code && hasAllScopes(url.searchParams.get('scope') ?? '')) {
+      if (code && hasAllScopes(scope)) {
         res.end(renderResultPage('success'));
         cleanup();
         resolve(code);
       } else if (code || error === 'access_denied') {
         res.end(renderResultPage('scope'));
         cleanup();
+        if (code) Sentry.captureMessage('MISSING_SCOPE (partial)', { level: 'error', tags: { feature: 'oauth' }, extra: { granted_scopes: scope.replaceAll(SCOPE_PREFIX, '') } });
         reject(new Error(`MISSING_SCOPE (${code ? 'partial' : error})`));
       } else {
         res.end(renderResultPage('failure'));
@@ -147,6 +150,7 @@ const refreshSession = async () => {
 
     const tokenData = await refreshAccessToken(refreshToken);
     if (!hasAllScopes(tokenData.scope)) {
+      Sentry.captureMessage('MISSING_SCOPE (refresh)', { level: 'error', tags: { feature: 'oauth' }, extra: { granted_scopes: tokenData.scope?.replaceAll(SCOPE_PREFIX, '') } });
       // 권한 일부만 허용된 채 저장된 토큰은 버린다 (다시 로그인해서 모두 허용해야 함)
       await keytar.deletePassword(SERVICE_NAME, ACCOUNT_NAME);
       return false;
@@ -233,8 +237,10 @@ const startLogin = async () => {
   });
 
   const tokens = await fetchAccessTokens(authCode, codeVerifier, redirectUri);
-  log.info('[OAuth] 받은 범위:', tokens.scope);
-  if (!hasAllScopes(tokens.scope)) throw new Error('MISSING_SCOPE (token)');
+  if (!hasAllScopes(tokens.scope)) {
+    Sentry.captureMessage('MISSING_SCOPE (token)', { level: 'error', tags: { feature: 'oauth' }, extra: { granted_scopes: tokens.scope?.replaceAll(SCOPE_PREFIX, '') } });
+    throw new Error('MISSING_SCOPE (token)');
+  }
   if (tokens.refresh_token) await keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, tokens.refresh_token);
   accessToken = tokens.access_token;
   grantedScope = tokens.scope ?? '';
