@@ -27,7 +27,6 @@ export function UpdateNotification() {
   };
 
   const handleDismiss = () => {
-    window.api.dismissUpdate();
     posthog.capture('update_declined', { current_version: info.currentVersion });
     setInfo(null);
   };

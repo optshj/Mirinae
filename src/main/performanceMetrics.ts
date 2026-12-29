@@ -1,6 +1,5 @@
 import { app } from 'electron';
 import * as Sentry from '@sentry/electron/main';
-import log from 'electron-log';
 
 export const REPORT_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -44,7 +43,7 @@ export const startPerformanceMetrics = () => {
     try {
       report();
     } catch (error) {
-      log.warn('[PerformanceMetrics] 측정 실패', error);
+      Sentry.captureException(error);
     }
   }, REPORT_INTERVAL_MS);
 };
