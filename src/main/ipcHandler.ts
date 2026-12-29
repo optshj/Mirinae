@@ -1,5 +1,4 @@
 import { ipcMain, app, shell, Notification, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
-import log from 'electron-log';
 import { mainWindow } from '.';
 import { restoreSession, logoutGoogleOAuth, loginGoogleOAuth, googleRequest, getGrantedScopes } from './oauth';
 import { RENDERER_URL_PREFIX } from './bundleUpdate';
@@ -13,7 +12,7 @@ export const isTrustedSender = (event: IpcMainEvent | IpcMainInvokeEvent) => {
 export const registerIPCHandlers = () => {
   ipcMain.on('open-external', (event, url: unknown) => {
     if (!isTrustedSender(event) || typeof url !== 'string' || !URL.canParse(url) || new URL(url).protocol !== 'https:') return;
-    shell.openExternal(url).catch((error) => log.warn('[IPC] openExternal 실패', url, error));
+    shell.openExternal(url);
   });
 
   ipcMain.handle('get-app-version', () => app.getVersion());

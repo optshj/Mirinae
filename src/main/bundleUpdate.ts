@@ -1,6 +1,6 @@
 import { app, ipcMain, net, powerMonitor, protocol, type BrowserWindow, type IpcMainEvent } from 'electron';
 import { is } from '@electron-toolkit/utils';
-import log from 'electron-log';
+import * as Sentry from '@sentry/electron/main';
 import { randomUUID } from 'crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises';
 import { basename, dirname, join } from 'path';
@@ -69,12 +69,12 @@ export const handleRendererProtocol = () =>
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === 'ENOENT' || code === 'ENOTDIR') return respond(404);
-      log.error('[BundleUpdate] 파일 제공 실패', path, error);
+      Sentry.captureException(error, { tags: { feature: 'bundle_update' } });
       return respond(500);
     }
   });
 
-const loadServed = (win: BrowserWindow, url = `${APP_URL}index.html`) => win.loadURL(url).catch((error) => log.warn('[BundleUpdate] 로드 중단', url, error.message));
+const loadServed = (win: BrowserWindow, url = `${APP_URL}index.html`) => win.loadURL(url).catch(() => {}); // 로드 실패는 bootLatest의 did-fail-load가 처리한다
 
 const loadEmbedded = (win: BrowserWindow) => {
   served = { root: EMBEDDED_ROOT };
@@ -141,9 +141,8 @@ async function bootLatest(win: BrowserWindow) {
     powerMonitor.removeListener('suspend', pauseTimer);
     powerMonitor.removeListener('resume', startTimer);
 
-    if (result === 'ready') log.info(`[BundleUpdate] build ${build} 부팅 성공`);
     if (result !== 'failed') return;
-    log.error(`[BundleUpdate] build ${build} 부팅 실패: ${reason}`);
+    Sentry.captureMessage('번들 부팅 실패: 내장 렌더러로 전환', { level: 'error', tags: { feature: 'bundle_update', bundle_build: build }, extra: { reason } });
     loadEmbedded(win);
   }
 
@@ -168,7 +167,7 @@ async function verifyBuild(build: number) {
     }
     return new Set(Object.keys(manifest.files));
   } catch (error) {
-    log.warn(`[BundleUpdate] build ${build} 재검증 실패, 내장 렌더러로 부팅`, error);
+    Sentry.captureException(error, { tags: { feature: 'bundle_update' } });
     return null;
   }
 }
@@ -204,7 +203,7 @@ async function checkUpdate() {
       if (error.status === 404) return null;
       throw error;
     });
-    if (!raw) return log.info('[BundleUpdate] 이 셸용 번들 없음');
+    if (!raw) return; // 이 셸용 번들 없음
 
     const text = raw.toString('utf8');
     const { build, files } = readManifest(text, PUBLIC_KEY, app.getVersion());
@@ -223,10 +222,9 @@ async function checkUpdate() {
     await rename(temp, buildDir(build));
 
     store.set('bundle-update', { shellVersion: app.getVersion(), build });
-    log.info(`[BundleUpdate] build ${build} 받음, 다음 실행에 적용`);
   } catch (error) {
     // 네트워크·시간 초과·서명·해시 실패는 다음 확인 때 재시도한다. 중단된 .download 폴더는 다음 확인 때 지워진다
-    log.warn('[BundleUpdate] 업데이트 확인 실패', error);
+    Sentry.captureException(error, { tags: { feature: 'bundle_update' } });
   } finally {
     checking = false;
   }

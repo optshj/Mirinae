@@ -36,7 +36,7 @@ disallowedTools: Edit, NotebookEdit, Grep, Glob
   - 실행: `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/qa/os-click.ps1 -X 120 -Y 40`
   - 클릭이 먹혔는지는 `browser_evaluate`로 미리 붙여 둔 `click` 리스너 기록이나 앱 상태로 확인한다.
 - **프로세스:** `Get-Process electron` (패키징 빌드는 `미리내`). 확인할 값은 `WorkingSet64`, `CPU`, 프로세스 수.
-- **로그:** `%APPDATA%\Mirinae\logs\main.log` (electron-log). 업데이트·번들 교체 기록이 남는다.
+- **로그:** 로컬 로그 파일은 없다. 셸 업데이트 실패는 Sentry `feature:auto_update`, 번들 업데이트·부팅 실패는 `feature:bundle_update` 태그로 간다.
 - **CDP 상태 읽기:** `browser_evaluate`로 `:hover` 요소, `document.activeElement`, `performance.memory`를 본다.
 
 ## 2. 입력 경로
@@ -89,9 +89,9 @@ disallowedTools: Edit, NotebookEdit, Grep, Glob
 
 패키징 빌드에서만 의미가 있다. dev 빌드에서는 "해당 없음"으로 적는다.
 
-- **셸 업데이트**(`autoUpdate.ts`, electron-updater) `[관측]`: `main.log`에 확인 → 다운로드 → 설치 흐름이 남는지. 업데이트 뒤 `store` 설정(창 위치, 알림)이 유지되는지.
+- **셸 업데이트**(`autoUpdate.ts`, electron-updater) `[관측]`: 새 버전 확인 → 다운로드 → 설치 알림 → 재시작 흐름이 이어지는지. 업데이트 뒤 `store` 설정(창 위치, 알림)이 유지되는지.
 - **번들 업데이트**(`bundleUpdate.ts`) `[관측]`
-  - `main.log`에 서명 검증과 교체 기록이 남는지.
+  - 다음 실행에 새 번들로 교체되는지.
   - `%APPDATA%\Mirinae\bundle-update\`에 build 폴더가 계속 쌓이지 않는지.
   - 매니페스트를 받지 못했을 때(오프라인) 내장 번들로 정상 부팅되는지.
 - **설치·제거** `[수동]`: 설치 후 첫 실행, 제거 뒤 자동 시작 항목이 남지 않는지.

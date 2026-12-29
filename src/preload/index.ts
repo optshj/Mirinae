@@ -31,7 +31,6 @@ export interface Api {
   onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void;
   onUpdateDownloaded: (callback: (info: UpdateInfo) => void) => () => void;
   installUpdate: () => void;
-  dismissUpdate: () => void;
 }
 
 const api = {
@@ -71,8 +70,7 @@ const api = {
     ipcRenderer.on('update-downloaded', listener);
     return () => ipcRenderer.removeListener('update-downloaded', listener);
   },
-  installUpdate: () => ipcRenderer.send('install-update'),
-  dismissUpdate: () => ipcRenderer.send('dismiss-update')
+  installUpdate: () => ipcRenderer.send('install-update')
 };
 
 // Use `contextBridge` to expose Electron APIs to the renderer only if
