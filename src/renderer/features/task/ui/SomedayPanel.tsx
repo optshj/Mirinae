@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, Plus } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, GripVertical, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAddTask, useHiddenTaskLists, useTaskAccess, useTaskLists } from '@/entities/task';
 import { useLogin } from '@/shared/hooks/useLogin';
@@ -13,7 +13,6 @@ import { GoogleTaskList, Task } from '@/shared/types/TaskType';
 import { useAssignTaskDate } from '../hooks/useAssignTaskDate';
 import { useLastUsedTaskList } from '../hooks/useLastUsedTaskList';
 import { TaskCheck, TaskDelete } from './TaskCard';
-import { UndatedTaskList } from './UndatedTaskList';
 
 const ROWS_SHOWN = 4;
 
@@ -33,12 +32,9 @@ export function SomedayPanel(props: SomedayPanelProps) {
     <SomedaySection>
       {!isAuthenticated && <EmptyMessage>나중에 할 일이 없습니다</EmptyMessage>}
       {isAuthenticated && (
-        <div className="m-auto flex flex-col items-center gap-2 text-center">
-          <p className="text-font-gray text-[13px] font-medium break-keep">날짜 없이 적어 두었다가 달력으로 끌어 놓으세요</p>
-          <button type="button" onClick={() => connect()} className="cursor-pointer rounded-lg bg-zinc-800 px-3 py-1 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
-            구글 할 일 연동하기
-          </button>
-        </div>
+        <button type="button" onClick={() => connect()} className="m-auto cursor-pointer rounded-lg bg-zinc-800 px-3 py-1 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
+          구글 할 일 연동하기
+        </button>
       )}
     </SomedaySection>
   );
@@ -53,7 +49,7 @@ function SomedaySection({ count = 0, actions, children }: { count?: number; acti
     <section aria-label="나중에 할 일" className="border-surface @container flex min-w-0 flex-col border-l p-4">
       <div className="flex h-9 shrink-0 items-center gap-1.5">
         <h3 className="text-primary min-w-0 truncate text-sm font-semibold">나중에 할 일</h3>
-        {count > 0 && <span className="text-secondary text-xs tabular-nums">{count}</span>}
+        {count > 0 && <span className="text-secondary hidden text-xs tabular-nums @min-[180px]:inline">{count}</span>}
         <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div>
       </div>
       {children}
@@ -65,24 +61,61 @@ function SomedayTasks({ tasks, draggingTaskId, onTaskPointerDown }: SomedayPanel
   const lists = useTaskLists();
   const { hiddenListIds } = useHiddenTaskLists();
   const visibleLists = lists.filter((list) => !hiddenListIds.has(list.id));
-  const [writing, setWriting] = useState(false);
+  const [draftTitle, setDraftTitle] = useState<string | null>(null);
+  const [countBeforeAdd, setCountBeforeAdd] = useState<number | null>(null);
+  const [page, setPage] = useState(0);
+  const { addTask } = useAddTask();
+
+  const closeInput = () => {
+    setDraftTitle(null);
+    setCountBeforeAdd(null);
+  };
+
+  if (countBeforeAdd !== null && tasks.length > countBeforeAdd) closeInput();
+
+  const writing = draftTitle !== null;
   const canWrite = visibleLists.length > 0;
   const rowsShown = writing ? ROWS_SHOWN - 1 : ROWS_SHOWN;
+  const pageCount = Math.max(1, Math.ceil(tasks.length / rowsShown));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageTasks = tasks.slice(currentPage * rowsShown, (currentPage + 1) * rowsShown);
+
+  // 새 할 일은 맨 앞에 생기므로 첫 쪽에서 적는다
+  const openInput = () => {
+    setPage(0);
+    setDraftTitle((current) => current ?? '');
+  };
+
+  const addSomedayTask = (listId: string, title: string) => {
+    if (countBeforeAdd !== null) return;
+    setCountBeforeAdd(tasks.length);
+    addTask(
+      { listId, input: { title } },
+      {
+        onError: () => {
+          setCountBeforeAdd(null);
+          setDraftTitle((current) => current ?? title);
+        }
+      }
+    );
+    posthog.capture('add_task', { list_count: visibleLists.length, source: 'someday' });
+    toast.success('할 일을 추가했어요', { description: '달력으로 드래그하면 옮길 수 있어요' });
+  };
 
   const actions = (
     <>
-      {tasks.length > rowsShown && (
-        <Popover>
-          <PopoverTrigger className="text-secondary hover:text-primary data-[state=open]:text-primary cursor-pointer text-xs transition-colors">
-            전체<span className="hidden @min-[180px]:inline"> 보기</span>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="flex max-h-[min(70vh,var(--radix-popover-content-available-height))] w-80 flex-col overflow-y-auto p-2">
-            <UndatedTaskList />
-          </PopoverContent>
-        </Popover>
+      {pageCount > 1 && (
+        <div className="flex items-center">
+          <Button onClick={() => setPage(currentPage - 1)} disabled={currentPage === 0} variant="ghost" size="icon" className="size-7" aria-label="이전 쪽">
+            <ChevronUp size={18} />
+          </Button>
+          <Button onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount - 1} variant="ghost" size="icon" className="size-7" aria-label="다음 쪽">
+            <ChevronDown size={18} />
+          </Button>
+        </div>
       )}
       {canWrite && (
-        <Button variant="ghost" size="icon" className="size-7" aria-label="나중에 할 일 적기" onClick={() => setWriting(true)}>
+        <Button variant="ghost" size="icon" className="size-7" aria-label="나중에 할 일 적기" onClick={openInput}>
           <Plus strokeWidth={1.5} />
         </Button>
       )}
@@ -91,8 +124,8 @@ function SomedayTasks({ tasks, draggingTaskId, onTaskPointerDown }: SomedayPanel
 
   return (
     <SomedaySection count={tasks.length} actions={actions}>
-      {writing && canWrite && <SomedayInput lists={visibleLists} onClose={() => setWriting(false)} />}
-      {tasks.slice(0, rowsShown).map((task) => (
+      {writing && canWrite && <SomedayInput lists={visibleLists} initialTitle={draftTitle} onAdd={addSomedayTask} onClose={closeInput} />}
+      {pageTasks.map((task) => (
         <SomedayRow key={task.id} task={task} dimmed={task.id === draggingTaskId} onPointerDown={(e) => onTaskPointerDown(e, task)} />
       ))}
       {tasks.length === 0 && !writing && canWrite && <EmptyMessage>나중에 할 일을 적어 두세요</EmptyMessage>}
@@ -101,29 +134,25 @@ function SomedayTasks({ tasks, draggingTaskId, onTaskPointerDown }: SomedayPanel
   );
 }
 
-function SomedayInput({ lists, onClose }: { lists: GoogleTaskList[]; onClose: () => void }) {
-  const [title, setTitle] = useState('');
+interface SomedayInputProps {
+  lists: GoogleTaskList[];
+  initialTitle: string;
+  onAdd: (listId: string, title: string) => void;
+  onClose: () => void;
+}
+
+function SomedayInput({ lists, initialTitle, onAdd, onClose }: SomedayInputProps) {
+  const [title, setTitle] = useState(initialTitle);
   const { listId } = useLastUsedTaskList(lists);
-  const { addTask } = useAddTask();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const newTitle = title.trim();
-    if (!newTitle) return;
-    addTask(
-      { listId, input: { title: newTitle } },
-      {
-        // 그새 다른 걸 적고 있지 않다면 적은 내용을 되살린다
-        onError: () => setTitle((current) => current || newTitle)
-      }
-    );
-    posthog.capture('add_task', { list_count: lists.length, source: 'someday' });
-    toast.success('할 일을 추가했어요');
-    setTitle('');
+    if (newTitle) onAdd(listId, newTitle);
   };
 
   return (
-    <form onSubmit={submit} className="border-main-color flex h-7 shrink-0 items-center gap-2.5 border-b">
+    <form onSubmit={submit} className="border-main-color flex h-7 shrink-0 items-center gap-2 border-b pl-4">
       <span className="size-4 shrink-0 rounded border-[1.5px] border-dashed border-zinc-400 dark:border-zinc-500" />
       <Input
         autoFocus
@@ -144,7 +173,13 @@ function SomedayRow({ task, dimmed, onPointerDown }: { task: Task; dimmed: boole
   const assignDate = useAssignTaskDate();
 
   return (
-    <div data-someday-task={task.title} onPointerDown={onPointerDown} className={cn('flex h-7 cursor-grab items-center gap-2.5 text-[13px]', dimmed && 'opacity-30')}>
+    <div
+      data-someday-task={task.title}
+      onPointerDown={onPointerDown}
+      className={cn('group -mx-1.5 flex h-7 cursor-grab items-center gap-2 rounded-md px-1.5 text-[13px] transition-colors hover:bg-black/5 dark:hover:bg-white/5', dimmed && 'opacity-30')}
+    >
+      {/* 달력으로 끌 수 있다는 표시. 끌기는 줄 전체에서 된다 */}
+      <GripVertical className="text-secondary group-hover:text-primary -mr-1 size-3 shrink-0 opacity-50 transition group-hover:opacity-100" />
       <TaskCheck task={task} />
       <span className="text-primary min-w-0 flex-1 truncate font-medium">{task.title || '(제목 없음)'}</span>
       <Popover open={picking} onOpenChange={setPicking}>

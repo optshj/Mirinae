@@ -80,7 +80,7 @@ export const Toaster = () => {
         classNames: {
           toast:
             'group flex gap-2! rounded-lg! w-fit! inset-x-0 mx-auto px-4! py-3! items-center justify-center border border-primary! bg-primary! text-primary! shadow-[0_10px_40px_rgba(0,0,0,0.08)]!',
-          title: 'text-[15px] tracking-wider text-center',
+          title: 'text-[15px] tracking-wider text-left',
           description: 'text-[14px] leading-none! text-secondary! text-left',
           actionButton: 'h-auto! rounded-full! bg-zinc-100! px-3! py-1.5 text-xs! font-semibold! text-zinc-700! transition-all hover:bg-zinc-200! active:scale-95',
           closeButton: 'left-auto! right-0! [transform:translate(35%,-35%)]! bg-primary! border-primary! text-secondary! hover:text-primary!',
