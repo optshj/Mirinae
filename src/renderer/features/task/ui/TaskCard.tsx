@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { Check, X } from 'lucide-react';
-import { useAddTask, useDeleteTask, useUpdateTask } from '@/entities/task';
+import { toDue, useAddTask, useDeleteTask, useUpdateTask } from '@/entities/task';
 import { cn } from '@/shared/lib/utils';
 import { posthog } from '@/shared/lib/posthog';
 import { showUndoToast } from '@/shared/ui/sonner';
@@ -12,10 +12,15 @@ function useToggleTask(task: Task, onToggled?: (completed: boolean) => void) {
   const done = task.status === 'completed';
 
   return () => {
-    const status = done ? 'needsAction' : 'completed';
-    updateTask({ task, patch: { status } });
+    const status: Task['status'] = done ? 'needsAction' : 'completed';
+    const movesToToday = !done && !task.due && !task.parent;
+    const patch = movesToToday ? { status, due: toDue(dayjs().format('YYYY-MM-DD')) } : { status };
+    const undoPatch = movesToToday ? { status: task.status, due: '' } : { status: task.status };
+    const completedMessage = movesToToday ? '완료해서 오늘 날짜에 추가했어요' : '할 일을 완료했어요';
+
+    updateTask({ task, patch });
     posthog.capture(done ? 'uncomplete_task' : 'complete_task');
-    showUndoToast('success', done ? '미완료로 표시했어요' : '할 일을 완료했어요', () => updateTask({ task: { ...task, status }, patch: { status: task.status } }));
+    showUndoToast('success', done ? '미완료로 표시했어요' : completedMessage, () => updateTask({ task: { ...task, ...patch }, patch: undoPatch }));
     onToggled?.(!done);
   };
 }
